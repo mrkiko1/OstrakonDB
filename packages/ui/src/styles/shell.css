@@ -1,0 +1,243 @@
+/* Keroku's console around the pages: sidebar and its head, nav rows, account row, top bar, page column. */
+:root:has(.dash) {
+  --side-width: 270px;
+  --side-inset: 8px;
+}
+
+.dash {
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.dash-side {
+  --spacing: 0.19rem;
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  background: var(--background);
+}
+.dash-side-frame {
+  overflow: hidden;
+  border-right: 1px solid rgb(128 128 128 / 0.12);
+}
+
+/* the head: the way back over the name, on a card to page gradient with a grid of dots that fades out */
+.dash-side-head {
+  position: relative;
+  display: flex;
+  height: 152px;
+  flex-shrink: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px var(--side-inset) var(--side-inset);
+  background: linear-gradient(to bottom, var(--surface), var(--background));
+}
+.dash-side-head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--foreground) 16%, transparent) 1px, transparent 1.5px);
+  background-size: 12px 12px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+.dash-head-back {
+  position: relative;
+  display: flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--dash-corner);
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  backdrop-filter: blur(1px);
+}
+.dash-head-back:hover {
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+.dash-head-name {
+  position: relative;
+  display: flex;
+  min-height: 56px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px;
+  border-radius: var(--dash-corner);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.dash-head-name:hover {
+  background: var(--side-hover);
+}
+.dash-head-name small {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+/* the list fades out at whichever edge has rows past it */
+@property --side-fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --side-fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.dash-side nav {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  padding: var(--side-inset);
+  mask-image: linear-gradient(to bottom, transparent, black var(--side-fade-top), black calc(100% - var(--side-fade-bottom)), transparent);
+  animation: dash-side-fade linear both;
+  animation-timeline: scroll(self);
+}
+
+.dash-nav-row {
+  display: flex;
+  width: 100%;
+  height: 32px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border-radius: var(--dash-corner);
+  color: var(--side-foreground);
+  font-size: 16px;
+  font-weight: 450;
+  line-height: 18px;
+}
+.dash-nav-row svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.dash-nav-row:hover {
+  background-color: var(--side-hover);
+}
+.dash-nav-row[aria-current="page"] {
+  background-color: var(--side-selected);
+  color: color-mix(in srgb, var(--foreground) 85%, var(--muted));
+}
+.dash-nav-row:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.dash-group-line {
+  height: 1px;
+  flex-shrink: 0;
+  margin: 0 8px calc(var(--spacing) * 1.5);
+  border: 0;
+  background: var(--separator);
+}
+@media (pointer: coarse) {
+  .dash-nav-row {
+    height: 44px;
+  }
+}
+
+.dash-side-extra {
+  padding: 0 var(--side-inset) var(--side-inset);
+}
+.dash-side-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 8px;
+}
+.dash-user-row,
+.dash-top-icon {
+  display: flex;
+  height: 36px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--separator);
+  border-radius: var(--dash-corner);
+  color: var(--muted);
+  background: transparent;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  cursor: pointer;
+}
+:root[data-theme="dark"] :is(.dash-user-row, .dash-top-icon, .dash-topbar-search) {
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+}
+.dash-user-row {
+  min-width: 0;
+  flex: 1;
+  padding: 0 8px;
+  font-size: 16px;
+  font-weight: 450;
+}
+.dash-top-icon {
+  width: 36px;
+  flex-shrink: 0;
+  justify-content: center;
+}
+.dash-top-icon svg {
+  width: 16px;
+  height: 16px;
+}
+:is(.dash-user-row, .dash-top-icon):hover {
+  color: var(--foreground);
+  background-color: var(--fill-hover);
+}
+
+.dash-topbar {
+  position: relative;
+  display: flex;
+  height: 57px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px;
+  border-bottom: 1px solid rgb(128 128 128 / 0.12);
+  background: var(--background);
+}
+.dash-topbar-search {
+  width: 253px;
+  height: 36px;
+  border: 1px solid var(--separator);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  cursor: pointer;
+}
+.dash-topbar-search .kbd {
+  margin-left: auto;
+}
+.dash-topbar-title {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* every page is one column at most 64rem wide, padding included */
+.dash-content {
+  display: flex;
+  width: 100%;
+  max-width: 64rem;
+  min-width: 0;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 4);
+  margin-inline: auto;
+  padding: 12px 12px 56px;
+}
+@media (min-width: 1024px) {
+  .dash-content {
+    padding-top: 32px;
+  }
+}

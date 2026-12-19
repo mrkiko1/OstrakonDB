@@ -1,0 +1,102 @@
+/* The look: Keroku's stylesheet, with OstrakonDB's colours. Colours here are the ones in DESIGN.md,
+   and theme.test.ts fails when the two differ. */
+@import "./styles/heroui.css";
+@import "@fontsource-variable/instrument-sans";
+@import "./styles/base.css";
+@import "./styles/corners.css";
+@import "./styles/motion.css";
+@import "./styles/console.css";
+@import "./styles/shell.css";
+@import "./styles/phone.css";
+@source "./";
+
+@theme inline {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui;
+  --font-display: var(--font-sans);
+  /* never a mono face: code and ids read like the text around them */
+  --font-mono: var(--font-sans);
+  --font-weight-semibold: 500;
+  --font-weight-bold: 500;
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #111111;
+  --surface: #ffffff;
+  --surface-secondary: #f7f7f7;
+  --surface-tertiary: #e2e2e2;
+  --overlay: #ffffff;
+  --default: #e8e8e8;
+  --segment: #ffffff;
+  --muted: #5c5c5c;
+  --field-placeholder: #6b6b6b;
+  --field-hover: #f0f0f0;
+  --accent: #0133ff;
+  --accent-hover: #0029d6;
+  --accent-foreground: #ffffff;
+  --accent-soft: var(--default);
+  --accent-soft-foreground: var(--foreground);
+  --brand: #0133ff;
+  --link: #0133ff;
+  --focus: #0133ff;
+  --border: rgb(0 0 0 / 0.14);
+  --separator: rgb(0 0 0 / 0.1);
+  --field-background: #ffffff;
+  --field-border: #8a8a8a;
+  --field-border-width: 1px;
+  --danger: #b42318;
+  --danger-foreground: #ffffff;
+  --danger-soft: #fdecea;
+  --danger-soft-foreground: #b42318;
+  --warning: #8a5a00;
+  --warning-soft: #fdf3e0;
+  --warning-soft-foreground: #8a5a00;
+  --success: #1a7f37;
+  --success-soft: #e9f6ec;
+  --success-soft-foreground: #1a7f37;
+  --selection: #e2e2e2;
+  --side-hover: rgb(0 0 0 / 0.03);
+  --side-selected: rgb(0 0 0 / 0.05);
+  --side-foreground: color-mix(in srgb, var(--muted) 88%, var(--background));
+  --tile-hover: rgb(0 0 0 / 0.04);
+  --backdrop: rgb(0 0 0 / 0.3);
+  --field-shadow: none;
+}
+
+/* dashboard only: neutral greys, and a lighter step of the blue where it has to read as text or a line */
+:root[data-theme="dark"] {
+  --background: #101010;
+  --foreground: #f5f5f5;
+  --surface: #181818;
+  --surface-secondary: #202020;
+  --surface-tertiary: #353535;
+  --overlay: #181818;
+  --default: #343434;
+  --segment: #4f4f4f;
+  --muted: #c2c2c2;
+  --field-placeholder: #8f8f8f;
+  --field-hover: #282828;
+  --accent-soft-foreground: #f5f5f5;
+  --link: #5c7dff;
+  --focus: #5c7dff;
+  --border: rgb(255 255 255 / 0.1);
+  --separator: rgb(255 255 255 / 0.1);
+  --field-background: #202020;
+  --field-border: rgb(255 255 255 / 0.1);
+  --danger: #ff9187;
+  --danger-foreground: #101010;
+  --danger-soft: #3a1c1b;
+  --danger-soft-foreground: #ff9187;
+  --warning: #e8b75c;
+  --warning-soft: #33270f;
+  --warning-soft-foreground: #e8b75c;
+  --success: #6fd08c;
+  --success-soft: #132c1d;
+  --success-soft-foreground: #6fd08c;
+  --selection: #3f3f3f;
+  --side-hover: rgb(255 255 255 / 0.03);
+  --side-selected: rgb(255 255 255 / 0.06);
+  --side-foreground: color-mix(in srgb, var(--muted) 78%, var(--background));
+  --tile-hover: rgb(255 255 255 / 0.04);
+  --backdrop: rgb(0 0 0 / 0.5);
+}

@@ -1,0 +1,174 @@
+/* Keroku's console: its density, cards, tables, stat strip, tiles, chart and dialogs. */
+:root:has(.dash) {
+  --spacing: 0.2625rem;
+}
+
+/* in the components layer, so a card that sets its own padding or gap still wins */
+@layer components {
+  .dash .card {
+    padding: calc(var(--spacing) * 3);
+    gap: calc(var(--spacing) * 2);
+  }
+  .card.card-flush {
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+  }
+}
+
+:root:has(.dash) :is(.modal__dialog, .drawer__dialog) {
+  --spacing: 0.19rem;
+}
+:root:has(.dash) :is(.modal__dialog, .drawer__dialog) .button {
+  --spacing: 0.2625rem;
+}
+
+/* dialogs: no outer padding, each section pads itself, the footer on its own strip */
+:root .modal__dialog.dash-edit {
+  width: 448px;
+  max-width: calc(100vw - 2rem);
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--separator);
+  box-shadow: 0 18px 60px rgb(0 0 0 / 0.38);
+}
+.dash-edit .modal__header {
+  padding: 16px 16px 0;
+}
+:root .dash-edit .modal__body {
+  margin: 0;
+  padding: 4px 16px 16px;
+}
+:root .dash-edit .modal__heading {
+  line-height: 1.25;
+}
+:root .dash-edit .modal__footer {
+  margin: 0;
+  padding: 12px 16px;
+  border-top: 1px solid var(--separator);
+}
+
+/* tables sit on the card surface, the rows a step lighter, split by lines and lit on hover */
+.dash .table-root--primary,
+.dash .table__header {
+  background-color: var(--surface);
+}
+.dash .table__cell {
+  overflow: hidden;
+  padding: 0.5rem 0.75rem;
+  background-color: var(--surface-secondary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dash .table__column {
+  padding-inline: 0.75rem;
+  white-space: nowrap;
+}
+.dash .table__content {
+  table-layout: fixed;
+}
+:root .table__body {
+  --radius-2xl: calc(var(--dash-card) - 4px);
+}
+:root :is(.table__header, .table__header tr, .table__column, .table__body > :last-child, .table__body > :last-child > .table__cell) {
+  border-bottom: 0;
+}
+@media (hover: hover) {
+  .dash .table__row:is(:hover, [data-hovered="true"]) .table__cell {
+    background-color: color-mix(in srgb, var(--foreground) 4%, var(--surface-secondary));
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .dash .table__content {
+    min-width: 40rem;
+  }
+}
+
+/* the stat strip and the setup tiles split their cells with hairlines */
+.dash-stat,
+.dash-tile {
+  box-shadow:
+    1px 0 0 var(--separator),
+    0 1px 0 var(--separator);
+}
+.dash-tile {
+  transition: background-color 150ms var(--ease-out);
+}
+.dash-tile:hover {
+  background-color: var(--tile-hover);
+}
+.dash-tile:active {
+  background-color: color-mix(in oklab, var(--surface) 86%, var(--foreground));
+}
+.dash-tile:focus-visible {
+  outline-offset: -2px;
+}
+.dash-stat .dash-figure {
+  font-size: clamp(1.5rem, 1.3rem + 0.5vw, 1.75rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+/* columns that rise once, the others stepping back from the one pointed at, over two dashed guides.
+   Solid, because the blue never tints a card. */
+.dash-chart {
+  gap: 3px;
+  /* room for the guide values, so the last column never runs through them */
+  padding-right: 2.5rem;
+}
+.dash-chart-bar {
+  width: 100%;
+  max-width: 12px;
+  border-radius: 4px 4px 0 0;
+  background: var(--link);
+  transform-origin: bottom;
+  transition: opacity 150ms var(--ease-out);
+  animation: dash-grow 500ms var(--ease-out) backwards;
+}
+.dash-chart[data-hover] .dash-chart-bar:not([data-on]) {
+  opacity: 0.35;
+}
+.dash-chart-guide {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px dashed var(--separator);
+}
+.dash-chart-guide span {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* page titles grow a little with the window, 20px to 22px */
+.dash .page-header {
+  min-height: 2.25rem;
+}
+.dash .page-title {
+  font-size: clamp(1.25rem, 1.1rem + 0.3vw, 1.375rem);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.dash .section-title {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+/* small controls reach a 40px hit area (44px on touch) with an invisible overlay */
+:root:has(.dash) {
+  --hit: 40px;
+}
+@media (pointer: coarse) {
+  :root:has(.dash) {
+    --hit: 44px;
+  }
+}
+:root:has(.dash) .button--icon-only::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - var(--hit)) / 2));
+}

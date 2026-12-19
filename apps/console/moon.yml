@@ -1,0 +1,12 @@
+language: "typescript"
+tasks:
+  typecheck:
+    command: "bun run tsc -p tsconfig.json"
+  test:
+    command: "bun test"
+  dev:
+    command: "bun run vite"
+    preset: "server"
+  build:
+    command: "bun run vite build"
+    outputs: ["dist"]

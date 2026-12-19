@@ -1,0 +1,161 @@
+/* Foundations, from Keroku's base, type and overrides: the four corners, one control height, the text
+   scale, outlined secondary buttons, thin scrollbars and balanced text. */
+:root {
+  --dash-card: 12px; /* cards, tables, panels, dialogs */
+  --dash-float: 10px; /* menus, toasts, rows 4px inside a card */
+  --dash-corner: 8px; /* buttons, fields, rows, images */
+  --dash-small: 6px; /* chips, key hints, small icons */
+  --radius: calc(var(--dash-corner) / 2.5);
+  --radius-xs: var(--dash-corner);
+  --radius-sm: var(--dash-corner);
+  --radius-md: var(--dash-corner);
+  --radius-lg: var(--dash-corner);
+  --radius-xl: var(--dash-corner);
+  --radius-2xl: var(--dash-corner);
+  --radius-3xl: var(--dash-corner);
+  --radius-4xl: var(--dash-corner);
+  --field-radius: var(--dash-corner);
+  --control-height: 2.25rem;
+  --disabled-opacity: 0.6;
+  --tooltip-delay: 0ms;
+  --float-shadow: 0 6px 20px rgb(0 0 0 / 0.14);
+  --fill-hover: color-mix(in srgb, var(--default) 40%, transparent);
+  --fill-selected: color-mix(in srgb, var(--default) 70%, transparent);
+}
+:root[data-theme="dark"] {
+  --float-shadow: 0 6px 20px rgb(0 0 0 / 0.45);
+  --fill-hover: color-mix(in srgb, var(--default) 10%, transparent);
+  --fill-selected: color-mix(in srgb, var(--default) 18%, transparent);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+::selection {
+  background: var(--selection);
+}
+
+@layer components {
+  .card {
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+  .button {
+    gap: 0.5rem;
+    padding-inline: 1rem;
+  }
+  .button--sm {
+    padding-inline: 0.875rem;
+  }
+  .button,
+  .button--sm,
+  .button--lg,
+  .input {
+    height: var(--control-height);
+    padding-block: 0;
+  }
+  .button--icon-only,
+  .button--icon-only.button--sm {
+    width: var(--control-height);
+    padding: 0;
+  }
+  .button svg:not([data-slot="spinner"] svg) {
+    width: 1rem;
+    height: 1rem;
+    margin-inline: 0;
+  }
+}
+
+:root :is(.label, .table__column, .table__cell, .button) {
+  font-size: 0.9375rem;
+}
+:root :is(.description, .field-error, .chip) {
+  font-size: 0.875rem;
+}
+.field-error {
+  color: color-mix(in oklab, var(--danger) 75%, var(--foreground));
+}
+
+/* secondary buttons are outlined: a hairline and no fill until the pointer */
+.button--secondary {
+  --button-fg: var(--foreground);
+  --button-bg: transparent;
+  --button-bg-hover: color-mix(in oklab, var(--foreground) 8%, transparent);
+  --button-bg-pressed: color-mix(in oklab, var(--foreground) 12%, transparent);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* the smaller the thing, the smaller the corner */
+:root :is(.card, .table-root, .modal__dialog) {
+  border-radius: var(--dash-card);
+}
+:root .toast {
+  border: 1px solid var(--separator);
+  border-radius: var(--dash-float);
+}
+:root :is(.chip, .kbd) {
+  border-radius: var(--dash-small);
+}
+/* flat cards take a hairline ring with the faintest lift; what floats keeps its own shadow */
+:root :is(.card, .table-root) {
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 1px 2px rgb(0 0 0 / 0.4);
+}
+:root[data-theme="light"] :is(.card, .table-root) {
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+/* public pages use the 40px control */
+.public .button:not(.button--sm),
+.public .input {
+  height: 40px;
+}
+@media (pointer: coarse) {
+  .button,
+  .public .button,
+  .input {
+    min-height: 44px;
+  }
+}
+
+:root :is(h1, h2, h3, h4) {
+  text-wrap-style: balance;
+}
+:root :is(p, li) {
+  text-wrap-style: pretty;
+}
+
+/* thin scrollbars: a 4px pill in an 8px track */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--foreground) 24%, transparent) padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in oklab, var(--foreground) 42%, transparent);
+}
+
+/* focus rings are for the keyboard: after a click, focus handed back by script draws nothing */
+:root[data-modality="pointer"] :is(:focus-visible, [data-focus-visible="true"]):not(input, textarea) {
+  outline: none;
+  --tw-ring-shadow: 0 0 #0000;
+}
+
+@media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}

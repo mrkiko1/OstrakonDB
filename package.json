@@ -1,0 +1,13 @@
+{
+  "name": "ostrakondb",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "typescript": "^7.1.2"
+  }
+}

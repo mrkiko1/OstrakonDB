@@ -1,0 +1,62 @@
+/* Keroku on phones: the bar is 56px with the menu where a thumb reaches, nothing arrives, and tables
+   read as lists, the first cell as the title and the rest one muted line under it. */
+@media (max-width: 767px) {
+  .dash-topbar {
+    height: 56px;
+  }
+  .dash-menu-button {
+    position: absolute;
+    right: 12px;
+  }
+  .dash :is(.dash-stagger > *, .table__body > *) {
+    animation: none;
+  }
+  .dash .table__scroll-container {
+    overflow: visible;
+  }
+  .dash .table-root {
+    overflow: hidden;
+  }
+  .dash .table__content,
+  .dash .table__content tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .dash .table__content thead {
+    display: none;
+  }
+  .dash .table__row {
+    position: relative;
+    display: flex;
+    min-height: 44px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    padding: 8px 16px;
+    border-bottom: 0;
+  }
+  .dash .table__row + .table__row::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 16px;
+    left: 16px;
+    height: 1px;
+    background: var(--separator);
+  }
+  :root .dash .table__row .table__cell {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+  }
+  :root .dash .table__row .table__cell:first-child {
+    flex-basis: 100%;
+    color: var(--foreground);
+  }
+}

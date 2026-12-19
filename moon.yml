@@ -1,0 +1,18 @@
+# The one gate: `moon run :check`
+tasks:
+  lint:
+    command: "bun run biome check"
+    options:
+      cache: false
+  check:
+    command: "noop"
+    deps:
+      - "~:lint"
+      - "ui:typecheck"
+      - "ui:test"
+      - "site:typecheck"
+      - "site:test"
+      - "site:build"
+      - "console:typecheck"
+      - "console:test"
+      - "console:build"

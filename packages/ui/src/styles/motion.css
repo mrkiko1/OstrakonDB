@@ -1,0 +1,213 @@
+/* Keroku's motion: springs sampled from a damped spring, press sink, staggered arrival and dialog entry.
+   All of it stands still under reduced motion. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --spring: linear(
+    0,
+    0.0244,
+    0.088,
+    0.1782,
+    0.2841,
+    0.3968,
+    0.5094,
+    0.6167,
+    0.7151,
+    0.8021,
+    0.8765,
+    0.9381,
+    0.9872,
+    1.0246,
+    1.0516,
+    1.0693,
+    1.0795,
+    1.0834,
+    1.0824,
+    1.0779,
+    1.0708,
+    1.0623,
+    1.0529,
+    1.0435,
+    1.0344,
+    1.0259,
+    1.0184,
+    1.0119,
+    1.0064,
+    1.0021,
+    0.9987,
+    0.9962,
+    0.9945,
+    0.9935,
+    0.9931,
+    0.9931,
+    0.9934,
+    0.9939,
+    0.9946,
+    0.9954,
+    1
+  );
+  --spring-snappy: linear(
+    0,
+    0.0191,
+    0.0684,
+    0.138,
+    0.2196,
+    0.307,
+    0.3955,
+    0.4816,
+    0.5627,
+    0.6374,
+    0.7047,
+    0.7641,
+    0.8158,
+    0.8599,
+    0.897,
+    0.9276,
+    0.9524,
+    0.9721,
+    0.9874,
+    0.9989,
+    1.0073,
+    1.0132,
+    1.0169,
+    1.019,
+    1.0199,
+    1.0198,
+    1.019,
+    1.0177,
+    1.0161,
+    1.0144,
+    1.0127,
+    1.0109,
+    1.0093,
+    1.0077,
+    1.0063,
+    1.0051,
+    1.004,
+    1.0031,
+    1.0023,
+    1.0016,
+    1
+  );
+  --spring-ms: 620ms;
+  --spring-snappy-ms: 420ms;
+}
+
+/* press: controls sink fast while held and spring back past full size on release */
+:root .button {
+  transition:
+    transform var(--spring-ms) var(--spring),
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out),
+    opacity 150ms var(--ease-out);
+}
+:root .button:is(:active, [data-pressed="true"]) {
+  transition-duration: 90ms, 150ms, 150ms, 150ms, 150ms, 150ms;
+  transition-timing-function: var(--ease-out);
+}
+
+/* staggered arrival: each child rises and fades in 28ms after the one before */
+.dash-stagger > *,
+.dash .table__body > * {
+  animation: rise var(--spring-ms) var(--spring) both;
+}
+.dash-stagger > :nth-child(2) {
+  animation-delay: 28ms;
+}
+.dash-stagger > :nth-child(3) {
+  animation-delay: 56ms;
+}
+.dash-stagger > :nth-child(4) {
+  animation-delay: 84ms;
+}
+.dash .table__body > :nth-child(2) {
+  animation-delay: 24ms;
+}
+.dash .table__body > :nth-child(3) {
+  animation-delay: 48ms;
+}
+.dash .table__body > :nth-child(4) {
+  animation-delay: 72ms;
+}
+.dash .table__body > :nth-child(5) {
+  animation-delay: 96ms;
+}
+
+/* what loaded fades in rather than popping */
+:where(.dash-content > *) {
+  animation: dash-fade-in 180ms ease-out;
+}
+
+:root .modal__container[data-entering="true"] .modal__dialog {
+  animation: dash-dialog var(--spring-ms) var(--spring) both;
+}
+:root :is(.modal__backdrop, .drawer__backdrop) {
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+/* the theme flip crossfades the whole frame */
+::view-transition-old(root) {
+  animation: dash-fade-out 160ms linear both;
+}
+::view-transition-new(root) {
+  animation: dash-fade-in 160ms linear both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+    scale: 0.98;
+  }
+}
+@keyframes dash-dialog {
+  from {
+    opacity: 0;
+    scale: 0.9;
+    translate: 0 10px;
+  }
+}
+@keyframes dash-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes dash-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dash-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes dash-side-fade {
+  from {
+    --side-fade-top: 0px;
+    --side-fade-bottom: 24px;
+  }
+  10% {
+    --side-fade-top: 24px;
+  }
+  90% {
+    --side-fade-bottom: 24px;
+  }
+  to {
+    --side-fade-top: 24px;
+    --side-fade-bottom: 0px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* biome-ignore-start lint/complexity/noImportantStyles: nothing may move, whatever set it */
+  *,
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+    transition: none !important;
+  }
+  /* biome-ignore-end lint/complexity/noImportantStyles: end of reduced motion */
+}

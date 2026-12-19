@@ -1,0 +1,180 @@
+/*
+Apple's continuous rounded rectangle, traced from UIKit's path. The corner is
+four cubic segments and a short straight lead-in. Its radius expands to Apple's
+1.52866483 extent, clamped to half the shorter side. Native border-shape draws
+the whole treatment; clip-path supplies the contour where it is unavailable.
+*/
+[data-apple-corner] {
+  --continuous-shape: shape(
+    from var(--corner-tl) 0,
+    line to calc(100% - var(--corner-tr)) 0,
+    curve by calc(var(--corner-tr) * 0.5617520225) calc(var(--corner-tr) * 0.0428452325) with calc(var(--corner-tr) * 0.2879451344) 0 /
+    calc(var(--corner-tr) * 0.4319180549) 0,
+    line by calc(var(--corner-tr) * 0.0251463102) calc(var(--corner-tr) * 0.0061589695),
+    curve by calc(var(--corner-tr) * 0.3640969682) calc(var(--corner-tr) * 0.3640974654) with calc(var(--corner-tr) * 0.1692130707)
+      calc(var(--corner-tr) * 0.0615883797) /
+    calc(var(--corner-tr) * 0.3025083399) calc(var(--corner-tr) * 0.1948844535),
+    curve by calc(var(--corner-tr) * 0.0490046991) calc(var(--corner-tr) * 0.5868983327) with calc(var(--corner-tr) * 0.0490046991)
+      calc(var(--corner-tr) * 0.1549803563) /
+    calc(var(--corner-tr) * 0.0490046991) calc(var(--corner-tr) * 0.2989530413),
+    line to 100% calc(100% - var(--corner-br)),
+    curve by calc(var(--corner-br) * -0.0428452325) calc(var(--corner-br) * 0.5617520225) with 0 calc(var(--corner-br) * 0.2879451344) /
+    0 calc(var(--corner-br) * 0.4319180549),
+    line by calc(var(--corner-br) * -0.0061589695) calc(var(--corner-br) * 0.0251463102),
+    curve by calc(var(--corner-br) * -0.3640974654) calc(var(--corner-br) * 0.3640969682) with calc(var(--corner-br) * -0.0615883797)
+      calc(var(--corner-br) * 0.1692130707) /
+    calc(var(--corner-br) * -0.1948844535) calc(var(--corner-br) * 0.3025083399),
+    curve by calc(var(--corner-br) * -0.5868983327) calc(var(--corner-br) * 0.0490046991) with calc(var(--corner-br) * -0.1549803563)
+      calc(var(--corner-br) * 0.0490046991) /
+    calc(var(--corner-br) * -0.2989530413) calc(var(--corner-br) * 0.0490046991),
+    line to var(--corner-bl) 100%,
+    curve by calc(var(--corner-bl) * -0.5617520225) calc(var(--corner-bl) * -0.0428452325) with calc(var(--corner-bl) * -0.2879451344) 0 /
+    calc(var(--corner-bl) * -0.4319180549) 0,
+    line by calc(var(--corner-bl) * -0.0251463102) calc(var(--corner-bl) * -0.0061589695),
+    curve by calc(var(--corner-bl) * -0.3640969682) calc(var(--corner-bl) * -0.3640974654) with calc(var(--corner-bl) * -0.1692130707)
+      calc(var(--corner-bl) * -0.0615883797) /
+    calc(var(--corner-bl) * -0.3025083399) calc(var(--corner-bl) * -0.1948844535),
+    curve by calc(var(--corner-bl) * -0.0490046991) calc(var(--corner-bl) * -0.5868983327) with calc(var(--corner-bl) * -0.0490046991)
+      calc(var(--corner-bl) * -0.1549803563) /
+    calc(var(--corner-bl) * -0.0490046991) calc(var(--corner-bl) * -0.2989530413),
+    line to 0 var(--corner-tl),
+    curve by calc(var(--corner-tl) * 0.0428452325) calc(var(--corner-tl) * -0.5617520225) with 0 calc(var(--corner-tl) * -0.2879451344) /
+    0 calc(var(--corner-tl) * -0.4319180549),
+    line by calc(var(--corner-tl) * 0.0061589695) calc(var(--corner-tl) * -0.0251463102),
+    curve by calc(var(--corner-tl) * 0.3640974654) calc(var(--corner-tl) * -0.3640969682) with calc(var(--corner-tl) * 0.0615883797)
+      calc(var(--corner-tl) * -0.1692130707) /
+    calc(var(--corner-tl) * 0.1948844535) calc(var(--corner-tl) * -0.3025083399),
+    curve by calc(var(--corner-tl) * 0.5868983327) calc(var(--corner-tl) * -0.0490046991) with calc(var(--corner-tl) * 0.1549803563)
+      calc(var(--corner-tl) * -0.0490046991) /
+    calc(var(--corner-tl) * 0.2989530413) calc(var(--corner-tl) * -0.0490046991),
+    close
+  );
+  --continuous-ring: shape(
+    evenodd from var(--corner-tl) 0,
+    line to calc(100% - var(--corner-tr)) 0,
+    curve by calc(var(--corner-tr) * 0.5617520225) calc(var(--corner-tr) * 0.0428452325) with calc(var(--corner-tr) * 0.2879451344) 0 /
+    calc(var(--corner-tr) * 0.4319180549) 0,
+    line by calc(var(--corner-tr) * 0.0251463102) calc(var(--corner-tr) * 0.0061589695),
+    curve by calc(var(--corner-tr) * 0.3640969682) calc(var(--corner-tr) * 0.3640974654) with calc(var(--corner-tr) * 0.1692130707)
+      calc(var(--corner-tr) * 0.0615883797) /
+    calc(var(--corner-tr) * 0.3025083399) calc(var(--corner-tr) * 0.1948844535),
+    curve by calc(var(--corner-tr) * 0.0490046991) calc(var(--corner-tr) * 0.5868983327) with calc(var(--corner-tr) * 0.0490046991)
+      calc(var(--corner-tr) * 0.1549803563) /
+    calc(var(--corner-tr) * 0.0490046991) calc(var(--corner-tr) * 0.2989530413),
+    line to 100% calc(100% - var(--corner-br)),
+    curve by calc(var(--corner-br) * -0.0428452325) calc(var(--corner-br) * 0.5617520225) with 0 calc(var(--corner-br) * 0.2879451344) /
+    0 calc(var(--corner-br) * 0.4319180549),
+    line by calc(var(--corner-br) * -0.0061589695) calc(var(--corner-br) * 0.0251463102),
+    curve by calc(var(--corner-br) * -0.3640974654) calc(var(--corner-br) * 0.3640969682) with calc(var(--corner-br) * -0.0615883797)
+      calc(var(--corner-br) * 0.1692130707) /
+    calc(var(--corner-br) * -0.1948844535) calc(var(--corner-br) * 0.3025083399),
+    curve by calc(var(--corner-br) * -0.5868983327) calc(var(--corner-br) * 0.0490046991) with calc(var(--corner-br) * -0.1549803563)
+      calc(var(--corner-br) * 0.0490046991) /
+    calc(var(--corner-br) * -0.2989530413) calc(var(--corner-br) * 0.0490046991),
+    line to var(--corner-bl) 100%,
+    curve by calc(var(--corner-bl) * -0.5617520225) calc(var(--corner-bl) * -0.0428452325) with calc(var(--corner-bl) * -0.2879451344) 0 /
+    calc(var(--corner-bl) * -0.4319180549) 0,
+    line by calc(var(--corner-bl) * -0.0251463102) calc(var(--corner-bl) * -0.0061589695),
+    curve by calc(var(--corner-bl) * -0.3640969682) calc(var(--corner-bl) * -0.3640974654) with calc(var(--corner-bl) * -0.1692130707)
+      calc(var(--corner-bl) * -0.0615883797) /
+    calc(var(--corner-bl) * -0.3025083399) calc(var(--corner-bl) * -0.1948844535),
+    curve by calc(var(--corner-bl) * -0.0490046991) calc(var(--corner-bl) * -0.5868983327) with calc(var(--corner-bl) * -0.0490046991)
+      calc(var(--corner-bl) * -0.1549803563) /
+    calc(var(--corner-bl) * -0.0490046991) calc(var(--corner-bl) * -0.2989530413),
+    line to 0 var(--corner-tl),
+    curve by calc(var(--corner-tl) * 0.0428452325) calc(var(--corner-tl) * -0.5617520225) with 0 calc(var(--corner-tl) * -0.2879451344) /
+    0 calc(var(--corner-tl) * -0.4319180549),
+    line by calc(var(--corner-tl) * 0.0061589695) calc(var(--corner-tl) * -0.0251463102),
+    curve by calc(var(--corner-tl) * 0.3640974654) calc(var(--corner-tl) * -0.3640969682) with calc(var(--corner-tl) * 0.0615883797)
+      calc(var(--corner-tl) * -0.1692130707) /
+    calc(var(--corner-tl) * 0.1948844535) calc(var(--corner-tl) * -0.3025083399),
+    curve by calc(var(--corner-tl) * 0.5868983327) calc(var(--corner-tl) * -0.0490046991) with calc(var(--corner-tl) * 0.1549803563)
+      calc(var(--corner-tl) * -0.0490046991) /
+    calc(var(--corner-tl) * 0.2989530413) calc(var(--corner-tl) * -0.0490046991),
+    close,
+    move to var(--corner-tl) var(--edge-width),
+    line to calc(100% - var(--corner-tr)) var(--edge-width),
+    curve by calc(var(--inner-tr) * 0.5617520225) calc(var(--inner-tr) * 0.0428452325) with calc(var(--inner-tr) * 0.2879451344) 0 /
+    calc(var(--inner-tr) * 0.4319180549) 0,
+    line by calc(var(--inner-tr) * 0.0251463102) calc(var(--inner-tr) * 0.0061589695),
+    curve by calc(var(--inner-tr) * 0.3640969682) calc(var(--inner-tr) * 0.3640974654) with calc(var(--inner-tr) * 0.1692130707)
+      calc(var(--inner-tr) * 0.0615883797) /
+    calc(var(--inner-tr) * 0.3025083399) calc(var(--inner-tr) * 0.1948844535),
+    curve by calc(var(--inner-tr) * 0.0490046991) calc(var(--inner-tr) * 0.5868983327) with calc(var(--inner-tr) * 0.0490046991)
+      calc(var(--inner-tr) * 0.1549803563) /
+    calc(var(--inner-tr) * 0.0490046991) calc(var(--inner-tr) * 0.2989530413),
+    line to calc(100% - var(--edge-width)) calc(100% - var(--corner-br)),
+    curve by calc(var(--inner-br) * -0.0428452325) calc(var(--inner-br) * 0.5617520225) with 0 calc(var(--inner-br) * 0.2879451344) /
+    0 calc(var(--inner-br) * 0.4319180549),
+    line by calc(var(--inner-br) * -0.0061589695) calc(var(--inner-br) * 0.0251463102),
+    curve by calc(var(--inner-br) * -0.3640974654) calc(var(--inner-br) * 0.3640969682) with calc(var(--inner-br) * -0.0615883797)
+      calc(var(--inner-br) * 0.1692130707) /
+    calc(var(--inner-br) * -0.1948844535) calc(var(--inner-br) * 0.3025083399),
+    curve by calc(var(--inner-br) * -0.5868983327) calc(var(--inner-br) * 0.0490046991) with calc(var(--inner-br) * -0.1549803563)
+      calc(var(--inner-br) * 0.0490046991) /
+    calc(var(--inner-br) * -0.2989530413) calc(var(--inner-br) * 0.0490046991),
+    line to var(--corner-bl) calc(100% - var(--edge-width)),
+    curve by calc(var(--inner-bl) * -0.5617520225) calc(var(--inner-bl) * -0.0428452325) with calc(var(--inner-bl) * -0.2879451344) 0 /
+    calc(var(--inner-bl) * -0.4319180549) 0,
+    line by calc(var(--inner-bl) * -0.0251463102) calc(var(--inner-bl) * -0.0061589695),
+    curve by calc(var(--inner-bl) * -0.3640969682) calc(var(--inner-bl) * -0.3640974654) with calc(var(--inner-bl) * -0.1692130707)
+      calc(var(--inner-bl) * -0.0615883797) /
+    calc(var(--inner-bl) * -0.3025083399) calc(var(--inner-bl) * -0.1948844535),
+    curve by calc(var(--inner-bl) * -0.0490046991) calc(var(--inner-bl) * -0.5868983327) with calc(var(--inner-bl) * -0.0490046991)
+      calc(var(--inner-bl) * -0.1549803563) /
+    calc(var(--inner-bl) * -0.0490046991) calc(var(--inner-bl) * -0.2989530413),
+    line to var(--edge-width) var(--corner-tl),
+    curve by calc(var(--inner-tl) * 0.0428452325) calc(var(--inner-tl) * -0.5617520225) with 0 calc(var(--inner-tl) * -0.2879451344) /
+    0 calc(var(--inner-tl) * -0.4319180549),
+    line by calc(var(--inner-tl) * 0.0061589695) calc(var(--inner-tl) * -0.0251463102),
+    curve by calc(var(--inner-tl) * 0.3640974654) calc(var(--inner-tl) * -0.3640969682) with calc(var(--inner-tl) * 0.0615883797)
+      calc(var(--inner-tl) * -0.1692130707) /
+    calc(var(--inner-tl) * 0.1948844535) calc(var(--inner-tl) * -0.3025083399),
+    curve by calc(var(--inner-tl) * 0.5868983327) calc(var(--inner-tl) * -0.0490046991) with calc(var(--inner-tl) * 0.1549803563)
+      calc(var(--inner-tl) * -0.0490046991) /
+    calc(var(--inner-tl) * 0.2989530413) calc(var(--inner-tl) * -0.0490046991),
+    close
+  );
+}
+
+[data-apple-corner] {
+  --edge-width: 1px;
+  --inner-tl: max(0px, calc(var(--corner-tl) - var(--edge-width)));
+  --inner-tr: max(0px, calc(var(--corner-tr) - var(--edge-width)));
+  --inner-br: max(0px, calc(var(--corner-br) - var(--edge-width)));
+  --inner-bl: max(0px, calc(var(--corner-bl) - var(--edge-width)));
+}
+
+/* biome-ignore lint/correctness/noUnknownProperty: border-shape is the standard CSS Borders 4 property. */
+@supports (border-shape: shape(from 0 0, close)) {
+  [data-apple-corner] {
+    /* biome-ignore lint/correctness/noUnknownProperty: border-shape is the standard CSS Borders 4 property. */
+    border-shape: var(--continuous-shape);
+  }
+}
+
+/* biome-ignore lint/correctness/noUnknownProperty: feature queries require naming the property. */
+@supports not (border-shape: shape(from 0 0, close)) {
+  [data-apple-corner] {
+    clip-path: var(--continuous-shape);
+  }
+
+  [data-apple-position] {
+    position: relative;
+  }
+
+  [data-apple-shadow] {
+    filter: var(--apple-filter);
+  }
+
+  [data-apple-edge="before"]::before,
+  [data-apple-edge="after"]::after {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    background: var(--apple-edge);
+    clip-path: var(--continuous-ring);
+    content: "";
+    pointer-events: none;
+  }
+}

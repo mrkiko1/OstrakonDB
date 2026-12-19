@@ -1,0 +1,6 @@
+language: "typescript"
+tasks:
+  typecheck:
+    command: "bun run tsc -p tsconfig.json"
+  test:
+    command: "bun test"
