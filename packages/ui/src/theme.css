@@ -1,4 +1,4 @@
-/* The look: Keroku's stylesheet, with OstrakonDB's colours. Colours here are the ones in DESIGN.md,
+/* The look: Keroku's stylesheet, with OstrakonDB's colours. Colours here follow the design tokens,
    and theme.test.ts fails when the two differ. */
 @import "./styles/heroui.css";
 @import "@fontsource-variable/instrument-sans";

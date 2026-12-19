@@ -154,3 +154,16 @@ async fn parallel_appeals_stop_at_three(pool: PgPool) {
     }
     assert_eq!(filed, 3);
 }
+
+#[sqlx::test(migrator = "ostrakon_store::MIGRATOR")]
+async fn a_second_look_checks_the_host_lists_too(pool: PgPool) {
+    let store = Store::from_pool(pool.clone());
+    let (a, b) = (account(&pool, "a@example.com").await, account(&pool, "b@example.com").await);
+    let entry = send(&store, &pool, &domain("later.xyz")).await;
+    confirm(&store, entry, a).await.unwrap();
+    sqlx::query("insert into never_list (domain, reason) values ('later.xyz', 'added since')")
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert!(matches!(confirm(&store, entry, b).await, Err(ReviewError::Refused(_))));
+}

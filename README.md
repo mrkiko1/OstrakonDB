@@ -79,7 +79,7 @@ To regenerate the dHash test vectors from Keroku, see [crates/hashing/README.md]
 | `ATTRIBUTION.md`, `LICENSE-DATA` | What goes inside every snapshot bundle |
 | `scripts` | Local database, development runner and tool installs |
 
-Every crate is listed in [docs/PLAN.md](docs/PLAN.md), which also holds what gets built and why. The look is defined in [DESIGN.md](DESIGN.md). Every setting the server reads is in [.env.example](.env.example).
+The crates: `domain` (types and normalization), `hashing` and `hashing-wasm`, `index` (the compiled lookup file), `resolve` (short links), `store` (every query), `auth`, `vault`, `limiter`, `feed` (lines, signing, snapshot bundles), `mail`, `polar`, `web` (shared HTTP), `public`, `staff`, `worker` and `server` (the binary). Every setting the server reads is in [.env.example](.env.example).
 
 ## Licenses
 

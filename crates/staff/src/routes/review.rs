@@ -46,7 +46,8 @@ impl From<QueueItem> for Item {
             && q.value
                 .as_deref()
                 .and_then(|v| Url::parse(&format!("https://{v}")).ok())
-                .is_some_and(|u| u.needs_care());
+                // the stored form again, so a kept query is looked at too
+                .is_some_and(|u| u.keeping_query().needs_care());
         let host = q.value.as_deref().and_then(|v| match q.kind {
             EntryKind::Domain => Domain::parse(v).ok(),
             EntryKind::Url => Url::parse(&format!("https://{v}")).ok().map(|u| u.host().clone()),

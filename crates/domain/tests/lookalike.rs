@@ -50,3 +50,16 @@ fn underscores_only_below_the_registered_name() {
     assert!(Domain::parse("a_b.example.com").is_ok());
     assert!(Domain::parse("a_b.com").is_err());
 }
+
+#[test]
+fn an_id_or_token_in_a_kept_query_is_flagged_too() {
+    for link in [
+        "https://drive.google.com/open?u=123456789012345678",
+        "https://docs.google.com/a?t=abc123def456ghi789jkl012mno",
+    ] {
+        let kept = Url::parse(link).unwrap().keeping_query();
+        assert!(kept.needs_care(), "{kept}");
+        assert!(Url::parse(&format!("https://{kept}")).unwrap().keeping_query().needs_care(), "{kept}");
+    }
+    assert!(!Url::parse("https://drive.google.com/open?id=abc").unwrap().keeping_query().needs_care());
+}

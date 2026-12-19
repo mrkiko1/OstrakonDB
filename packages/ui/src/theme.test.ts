@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test"
 
-const design = await Bun.file(new URL("../../../DESIGN.md", import.meta.url)).text()
+// the design document is kept out of the repository, so these run only where it is
+const file = Bun.file(new URL("../../../DESIGN.md", import.meta.url))
+const present = await file.exists()
+const design = present ? await file.text() : ""
 const css = await Bun.file(new URL("./theme.css", import.meta.url)).text()
 
 // the value of `key: "#..."` inside a top level block of DESIGN.md's token list
@@ -41,7 +44,7 @@ const dark: [string, string][] = [
   ["success", "success"],
 ]
 
-describe("theme matches DESIGN.md", () => {
+describe.skipIf(!present)("theme matches DESIGN.md", () => {
   test.each(light)("light %s.%s", (block, key, name) => {
     const want = token(block, key)
     expect(want).toBeDefined()

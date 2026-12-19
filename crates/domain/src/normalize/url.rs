@@ -107,11 +107,11 @@ impl Url {
         &self.original
     }
 
-    /// Whether the path holds something that looks like a Discord ID or a secret token. A reviewer
-    /// checks these before publishing, since the link may point at a person.
+    /// Whether the stored form, a kept query included, holds something that looks like a Discord ID or a secret token. A
+    /// reviewer checks these before publishing, since the link may point at a person.
     #[must_use]
     pub fn needs_care(&self) -> bool {
-        self.value.split('/').skip(1).any(|segment| path::has_snowflake(segment) || path::is_token(segment))
+        self.value.split(['/', '?', '&', '=']).skip(1).any(|part| path::has_snowflake(part) || path::is_token(part))
     }
 }
 

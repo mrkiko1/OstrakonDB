@@ -42,6 +42,8 @@ pub enum ReviewError {
     AdultBaitImage,
     #[error("The image was deleted before it could be checked. It comes back when someone sends it again.")]
     NoCopy,
+    #[error("This entry can no longer be read as a domain or link, so it cannot be confirmed. Reject it.")]
+    Unreadable,
     #[error(transparent)]
     Refused(#[from] Refusal),
     #[error(transparent)]
@@ -93,12 +95,10 @@ impl Store {
             return Err(ReviewError::AlreadyDecided);
         }
         if let Decision::Confirm(_) = decision {
-            // the host lists may have changed since the submission
-            if row.status == Status::Candidate {
-                recheck(&mut tx, row.kind, row.value.as_deref()).await?;
-                if row.kind == EntryKind::Image && !row.copy {
-                    return Err(ReviewError::NoCopy);
-                }
+            // the host lists may have changed since the submission, or since the first look
+            recheck(&mut tx, row.kind, row.value.as_deref()).await?;
+            if row.status == Status::Candidate && row.kind == EntryKind::Image && !row.copy {
+                return Err(ReviewError::NoCopy);
             }
         }
         // the copy goes on every decision, not only on a purge
@@ -228,12 +228,13 @@ pub(crate) async fn change(conn: &mut PgConnection, entry: Uuid, op: ChangeOp) -
 }
 
 async fn recheck(conn: &mut PgConnection, kind: EntryKind, value: Option<&str>) -> Result<(), ReviewError> {
-    let subject = value.and_then(|v| match kind {
-        EntryKind::Domain => Domain::parse(v).ok().map(Subject::Domain),
-        EntryKind::Url => Url::parse(&format!("https://{v}")).ok().map(Subject::Url),
-        EntryKind::Image => None,
-    });
-    let Some(subject) = subject else { return Ok(()) };
+    let Some(value) = value else { return Ok(()) };
+    // a name that no longer reads cannot be checked, so it cannot be published
+    let subject = match kind {
+        EntryKind::Domain => Subject::Domain(Domain::parse(value).map_err(|_| ReviewError::Unreadable)?),
+        EntryKind::Url => Subject::Url(Url::parse(&format!("https://{value}")).map_err(|_| ReviewError::Unreadable)?),
+        EntryKind::Image => return Ok(()),
+    };
     match check_hosts(conn, &subject).await {
         Ok(_) => Ok(()),
         Err(IntakeError::Refused(r)) => Err(r.into()),
