@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select count(*) filter (where kind = 'domain') as \"domains!\", count(*) filter (where kind = 'url') as \"urls!\",\n                count(*) filter (where kind = 'image') as \"images!\"\n            from entries where status = any($1)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "domains!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "urls!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "images!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        {
+          "Custom": {
+            "name": "entry_status[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "entry_status",
+                  "kind": {
+                    "Enum": [
+                      "candidate",
+                      "confirmed",
+                      "verified",
+                      "rejected",
+                      "revoked",
+                      "expired"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "2d5ed9da210516e7cce20c333cf4a962f9fb4ccd7d1ed1beca08423a16e25f6d"
+}

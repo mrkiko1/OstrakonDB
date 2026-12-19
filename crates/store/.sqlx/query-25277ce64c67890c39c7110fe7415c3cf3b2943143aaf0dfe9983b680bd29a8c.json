@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update accounts set discord_id = $2, discord_linked_at = now()\n            where id = $1 and not exists (select 1 from accounts where discord_id = $2 and id <> $1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "25277ce64c67890c39c7110fe7415c3cf3b2943143aaf0dfe9983b680bd29a8c"
+}

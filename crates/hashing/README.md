@@ -19,6 +19,10 @@ A 64 bit difference hash of the pixels, written as 16 lowercase hex digits. Two 
 
 A one colour image has no dHash: when every cell is the same (to within 1e-6), the hash says nothing about the picture and would match every other flat image. Keroku's own code still returns the bits its float rounding leaves, `0101010101010101` for the test image.
 
+## In the browser
+
+`crates/hashing-wasm` wraps `hash_image` for WebAssembly, and `packages/hashing-wasm` builds it with wasm-bindgen. The site loads it only when someone drops an image, and sends only the two hashes.
+
 ## Matching Keroku
 
 `vectors/` holds images and the hashes Keroku's Go code gives for them, and `tests/vectors.rs` checks this crate gets the same: PNG in 8 and 16 bits, with transparency and with a palette, JPEG from Go and from libjpeg, baseline and progressive, WebP lossy and lossless with alpha, GIF, noise, and odd, tall and tiny sizes. To regenerate them with Go, cwebp and ImageMagick installed:

@@ -11,8 +11,41 @@ repository = "https://github.com/mrkiko1/OstrakonDB"
 publish = false
 
 [workspace.dependencies]
+ostrakon-auth = { path = "crates/auth" }
 ostrakon-domain = { path = "crates/domain" }
+ostrakon-feed = { path = "crates/feed" }
 ostrakon-hashing = { path = "crates/hashing" }
+ostrakon-hashing-wasm = { path = "crates/hashing-wasm" }
+ostrakon-limiter = { path = "crates/limiter" }
+ostrakon-mail = { path = "crates/mail" }
+ostrakon-polar = { path = "crates/polar" }
+ostrakon-public = { path = "crates/public" }
+ostrakon-staff = { path = "crates/staff" }
+ostrakon-store = { path = "crates/store" }
+ostrakon-vault = { path = "crates/vault" }
+ostrakon-web = { path = "crates/web" }
+ostrakon-worker = { path = "crates/worker" }
+argon2 = "0.6"
+axum = { version = "0.8.9", features = ["multipart", "macros"] }
+axum-extra = { version = "0.12.6", features = ["cookie"] }
+chacha20poly1305 = "0.11"
+data-encoding = "2.11"
+ed25519-dalek = "3.0"
+futures-util = "0.3"
+getrandom = "0.4"
+hickory-resolver = "0.26"
+hmac = "0.13"
+moka = { version = "0.12.16", features = ["sync"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls", "form", "query"] }
+sha1 = "0.11"
+tokio-stream = { version = "0.1", features = ["sync"] }
+tower = "0.5"
+tower-http = { version = "0.7.1", features = ["fs", "trace", "limit", "set-header", "timeout"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+utoipa = { version = "6.0", features = ["uuid", "time"] }
+utoipa-axum = "0.3"
+zstd = "0.14"
 idna = "1.1"
 image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
 proptest = "1.12"
@@ -23,9 +56,10 @@ sha2 = "0.11"
 sqlx = { version = "0.9.1", default-features = false }
 thiserror = "2.0"
 time = "0.3.55"
-tokio = { version = "1.54", features = ["macros", "rt-multi-thread"] }
+tokio = { version = "1.54", features = ["macros", "rt-multi-thread", "signal", "time", "net", "sync"] }
+tokio-util = "0.7"
 url = "2.5"
-uuid = "1.29"
+uuid = { version = "1.29", features = ["v7"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

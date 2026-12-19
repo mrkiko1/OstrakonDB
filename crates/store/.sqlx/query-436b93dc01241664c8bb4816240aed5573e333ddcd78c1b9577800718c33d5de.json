@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update entries set status = 'expired', status_changed_at = now(), updated_at = now()\n                where kind = $1 and status = any($2) and last_seen < $3 returning id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        {
+          "Custom": {
+            "name": "entry_kind",
+            "kind": {
+              "Enum": [
+                "domain",
+                "url",
+                "image"
+              ]
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "entry_status[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "entry_status",
+                  "kind": {
+                    "Enum": [
+                      "candidate",
+                      "confirmed",
+                      "verified",
+                      "rejected",
+                      "revoked",
+                      "expired"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "436b93dc01241664c8bb4816240aed5573e333ddcd78c1b9577800718c33d5de"
+}

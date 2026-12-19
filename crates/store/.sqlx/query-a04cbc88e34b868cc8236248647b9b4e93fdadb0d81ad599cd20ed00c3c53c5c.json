@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into submissions (entry_id, import_source_id) values ($1, $2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a04cbc88e34b868cc8236248647b9b4e93fdadb0d81ad599cd20ed00c3c53c5c"
+}

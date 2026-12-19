@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update entries set status = $2, category = coalesce($3, category), status_changed_at = now(), updated_at = now()\n        where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        {
+          "Custom": {
+            "name": "entry_status",
+            "kind": {
+              "Enum": [
+                "candidate",
+                "confirmed",
+                "verified",
+                "rejected",
+                "revoked",
+                "expired"
+              ]
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "category",
+            "kind": {
+              "Enum": [
+                "casino",
+                "crypto",
+                "gift-phishing",
+                "qr-login",
+                "fake-staff",
+                "investment",
+                "job-offer",
+                "adult-bait",
+                "malware",
+                "spam"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dccbafed6b4ecdad5cf846e3b99c2a5b7b95a2b18bf6208fa38eaccd441e6296"
+}

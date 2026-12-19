@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into usage_daily (account_id, day, lookups)\n            select a, d, sum(n)::bigint from unnest($1::uuid[], $2::date[], $3::bigint[]) as u(a, d, n)\n            where exists (select 1 from accounts where id = a)\n            group by a, d\n            on conflict (account_id, day) do update set lookups = usage_daily.lookups + excluded.lookups",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "DateArray",
+        "Int8Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "85a7e19dd25b99531465fc8270882f5b9df803f130046c370cb9592c7e7509cf"
+}

@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select file_name from evidence",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "file_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "evidence",
+            "name": "file_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "9f6070d46066727915fe8ac6defaae1a0a357904f3c2e15dadfaf0081276c168"
+}

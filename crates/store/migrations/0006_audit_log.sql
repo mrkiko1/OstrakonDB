@@ -9,7 +9,7 @@ create table audit_log (
     action text not null,
     target text,
     detail jsonb not null default '{}',
-    constraint audit_log_action check (action ~ '^[a-z]+(\.[a-z_]+)+$')
+    constraint audit_log_action check (action ~ '^[a-z_]+(\.[a-z_]+)+$')
 );
 
 create function audit_log_refuse_change() returns trigger

@@ -1,0 +1,6 @@
+language: "rust"
+tasks:
+  # against a fresh database per test on the local cluster from scripts/db.sh
+  test:
+    script: 'DATABASE_URL="$(../../scripts/db.sh start)/postgres" cargo test --locked -p ostrakon-$project'
+    inputs: ["@group(rust)", "/scripts/db.sh"]

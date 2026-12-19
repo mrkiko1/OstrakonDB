@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into totp_secrets (account_id, sealed_secret) values ($1, $2)\n            on conflict (account_id) do update set sealed_secret = excluded.sealed_secret, last_step = 0\n            where totp_secrets.confirmed_at is null",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6c72657aa2362d20d77a91565eaba8df7d6f0a140266bb62e2b36152f11c6d11"
+}

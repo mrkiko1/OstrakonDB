@@ -1,13 +1,14 @@
 import { Eye, EyeSlash } from "@gravity-ui/icons"
 import { Button, FieldError, Input, Label, TextField } from "@heroui/react"
+import { messageOf, must, site } from "@ostrakondb/client"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { type FormEvent, useState } from "react"
-import { member } from "../lib/sample"
+import { AuthFrame } from "../AuthFrame"
 import { cleanEmail, isEmail, MAX_PASSWORD, MIN_PASSWORD, passwordProblem } from "../lib/signin"
 
 type Step = "email" | "login" | "new"
 
-function Password({
+export function Password({
   label,
   value,
   onChange,
@@ -54,6 +55,7 @@ export function SignIn() {
   const [password, setPassword] = useState("")
   const [again, setAgain] = useState("")
   const [error, setError] = useState({ email: "", password: "", again: "" })
+  const [busy, setBusy] = useState(false)
   const clear = () => setError({ email: "", password: "", again: "" })
 
   const go = (next: Step) => {
@@ -63,81 +65,91 @@ export function SignIn() {
     setStep(next)
   }
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
     clear()
-    if (step === "email") {
-      const clean = cleanEmail(email)
-      if (!isEmail(clean)) return setError((x) => ({ ...x, email: "Enter a full email address, like name@example.com." }))
-      setEmail(clean)
-      return go(clean === member ? "login" : "new")
-    }
+    if (busy) return
+    const clean = cleanEmail(email)
+    if (step === "email" && !isEmail(clean)) return setError((x) => ({ ...x, email: "Enter a full email address, like name@example.com." }))
     if (step === "login" && !password) return setError((x) => ({ ...x, password: "Enter your password." }))
     if (step === "new") {
       const problem = passwordProblem(password, again)
       if (problem) return setError((x) => ({ ...x, [problem.field]: problem.message }))
     }
-    navigate({ to: "/dashboard" })
+    setBusy(true)
+    try {
+      if (step === "email") {
+        const { known } = await must(site.POST("/site/email", { body: { email: clean } }))
+        setEmail(clean)
+        return go(known ? "login" : "new")
+      }
+      const body = { email: clean, password }
+      await must(step === "login" ? site.POST("/site/login", { body }) : site.POST("/site/register", { body }))
+      navigate({ to: "/dashboard" })
+    } catch (failure) {
+      // the email step shows its line under the address, the others under the password
+      setError((x) => ({ ...x, [step === "email" ? "email" : "password"]: messageOf(failure) }))
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
-    <main className="public flex min-h-dvh items-center justify-center px-4 py-6">
-      <div className="w-full max-w-100">
-        <Link to="/" className="mb-8 block text-center text-xl font-medium tracking-[-0.015em] text-link">
-          OstrakonDB
-        </Link>
-        <h1 className="mb-4 text-center text-2xl leading-tight font-medium">
-          {step === "email" ? "Sign in or create an account" : step === "login" ? "Welcome back" : "Create your account"}
-        </h1>
-        <form key={step} noValidate onSubmit={submit} className="flex flex-col gap-2">
-          {step === "email" ? (
-            <TextField value={email} onChange={setEmail} isInvalid={error.email !== ""} type="email" maxLength={254} autoFocus>
-              <Label>Email</Label>
+    <AuthFrame title={step === "email" ? "Sign in or create an account" : step === "login" ? "Welcome back" : "Create your account"}>
+      <form key={step} noValidate onSubmit={submit} className="flex flex-col gap-2">
+        {step === "email" ? (
+          <TextField value={email} onChange={setEmail} isInvalid={error.email !== ""} type="email" maxLength={254} autoFocus>
+            <Label>Email</Label>
+            <Input autoComplete="username" />
+            <div className="min-h-5 text-sm">{error.email && <FieldError>{error.email}</FieldError>}</div>
+          </TextField>
+        ) : (
+          <>
+            <TextField value={email} isReadOnly type="email">
+              <div className="flex items-center justify-between">
+                <Label>Email</Label>
+                <Button variant="ghost" size="sm" className="text-link" onPress={() => go("email")}>
+                  Change
+                </Button>
+              </div>
               <Input autoComplete="username" />
-              <div className="min-h-5 text-sm">{error.email && <FieldError>{error.email}</FieldError>}</div>
             </TextField>
-          ) : (
-            <>
-              <TextField value={email} isReadOnly type="email">
-                <div className="flex items-center justify-between">
-                  <Label>Email</Label>
-                  <Button variant="ghost" size="sm" className="text-link" onPress={() => go("email")}>
-                    Change
-                  </Button>
-                </div>
-                <Input autoComplete="username" />
-              </TextField>
-              <Password
-                label="Password"
-                value={password}
-                onChange={setPassword}
-                error={error.password}
-                hint={step === "new" ? `At least ${MIN_PASSWORD} characters.` : undefined}
-                autoComplete={step === "new" ? "new-password" : "current-password"}
-                autoFocus
-              />
-              {step === "new" && <Password label="Type it again" value={again} onChange={setAgain} error={error.again} autoComplete="new-password" />}
-            </>
-          )}
-          <Button type="submit" fullWidth>
-            {step === "email" ? "Continue" : step === "login" ? "Sign in" : "Create account"}
-          </Button>
-          {step === "new" && (
-            <p className="mt-2 text-center text-sm text-muted">
-              By creating an account you accept the{" "}
-              <Link to="/terms" className="text-link underline">
-                terms
-              </Link>{" "}
-              and{" "}
-              <Link to="/privacy" className="text-link underline">
-                privacy policy
-              </Link>
-              .
-            </p>
-          )}
-        </form>
-        <p className="mt-4 text-center text-sm text-muted">{`Sample data: ${member} has an account. Any other address is new.`}</p>
-      </div>
-    </main>
+            <Password
+              label="Password"
+              value={password}
+              onChange={setPassword}
+              error={error.password}
+              hint={step === "new" ? `At least ${MIN_PASSWORD} characters.` : undefined}
+              autoComplete={step === "new" ? "new-password" : "current-password"}
+              autoFocus
+            />
+            {step === "new" && <Password label="Type it again" value={again} onChange={setAgain} error={error.again} autoComplete="new-password" />}
+          </>
+        )}
+        <Button type="submit" fullWidth isPending={busy}>
+          {step === "email" ? "Continue" : step === "login" ? "Sign in" : "Create account"}
+        </Button>
+        {step === "new" && (
+          <p className="mt-2 text-center text-sm text-muted">
+            By creating an account you accept the{" "}
+            <Link to="/terms" className="text-link underline">
+              terms
+            </Link>{" "}
+            and{" "}
+            <Link to="/privacy" className="text-link underline">
+              privacy policy
+            </Link>
+            .
+          </p>
+        )}
+      </form>
+      {step === "login" && (
+        <p className="mt-4 text-center text-sm">
+          <Link to="/reset" className="text-link underline">
+            Forgot your password?
+          </Link>
+        </p>
+      )}
+    </AuthFrame>
   )
 }

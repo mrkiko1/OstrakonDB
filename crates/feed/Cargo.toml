@@ -1,0 +1,28 @@
+[package]
+name = "ostrakon-feed"
+description = "Feed lines, Ed25519 signatures and zstd snapshots"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+data-encoding.workspace = true
+ed25519-dalek.workspace = true
+ostrakon-domain.workspace = true
+ostrakon-store.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+time = { workspace = true, features = ["macros", "formatting"] }
+uuid.workspace = true
+zstd.workspace = true
+
+[dev-dependencies]
+sqlx.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

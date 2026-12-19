@@ -1,0 +1,97 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select d.id, e.kind as \"kind: EntryKind\", e.value, d.verdict as \"verdict: Verdict\", d.created_at\n            from decisions d join entries e on e.id = d.entry_id\n            order by d.created_at desc limit 10",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "decisions",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind: EntryKind",
+        "type_info": {
+          "Custom": {
+            "name": "entry_kind",
+            "kind": {
+              "Enum": [
+                "domain",
+                "url",
+                "image"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "value",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "value"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "verdict: Verdict",
+        "type_info": {
+          "Custom": {
+            "name": "verdict",
+            "kind": {
+              "Enum": [
+                "confirm",
+                "reject",
+                "purge",
+                "revoke"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "decisions",
+            "name": "verdict"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "decisions",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "685f17e585082e1895fbf3e04e4ac6a365bd9dfd6913c451f97a6389657b7d40"
+}

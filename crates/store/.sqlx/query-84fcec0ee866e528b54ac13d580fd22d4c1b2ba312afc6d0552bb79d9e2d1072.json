@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "delete from email_tokens where account_id = $1 and purpose = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        {
+          "Custom": {
+            "name": "email_purpose",
+            "kind": {
+              "Enum": [
+                "confirm",
+                "reset"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "84fcec0ee866e528b54ac13d580fd22d4c1b2ba312afc6d0552bb79d9e2d1072"
+}

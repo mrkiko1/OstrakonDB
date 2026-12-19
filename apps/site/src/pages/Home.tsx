@@ -1,6 +1,7 @@
 import { buttonVariants, Card, Chip } from "@heroui/react"
+import { must, site } from "@ostrakondb/client"
+import { count, useLoad } from "@ostrakondb/ui"
 import { Link } from "@tanstack/react-router"
-import { counts } from "../lib/sample"
 import { PublicPage } from "../PublicPage"
 import { Lookup } from "./Lookup"
 
@@ -11,9 +12,9 @@ const verdicts = [
   ["Not listed", "default", "Nothing is known. That does not make it safe.", "Use your own checks."],
 ] as const
 
-const n = (value: number) => value.toLocaleString("en-US")
-
 export function Home() {
+  const stats = useLoad(() => must(site.GET("/site/stats")), [])
+  const listed = stats.data ? `${count(stats.data.domains)} domains, ${count(stats.data.urls)} links and ${count(stats.data.images)} images listed.` : ""
   return (
     <PublicPage>
       <div className="pt-16 pb-6 text-center max-sm:pt-8">
@@ -23,7 +24,8 @@ export function Home() {
         <p className="mx-auto mt-4 max-w-[46ch] text-muted">Look up a domain or a link. Every confirmed entry was checked by a person.</p>
       </div>
       <Lookup />
-      <p className="mt-4 text-center text-sm text-muted">{`${n(counts.domains)} domains, ${n(counts.links)} links and ${n(counts.images)} images listed.`}</p>
+      {/* the line is held while the counts load, so nothing moves */}
+      <p className="mt-4 min-h-5 text-center text-sm text-muted">{listed}</p>
 
       <section className="mt-18">
         <h2 className="mb-4 text-lg font-medium">What a result means</h2>
@@ -46,10 +48,10 @@ export function Home() {
       </section>
 
       <section className="mt-18">
-        <h2 className="text-lg font-medium">Put it in your bot</h2>
+        <h2 className="text-lg font-medium">Put it in your app or bot</h2>
         <p className="mt-2 text-muted">Free keys get 300,000 lookups a month. Partner raises that to 10 million and adds a live stream for 0.99 EUR a month.</p>
         <pre className="mt-4 rounded-(--dash-card) bg-default p-4 font-sans text-sm whitespace-pre-wrap [overflow-wrap:anywhere]">
-          {'curl https://api.ostrakondb.example/v1/domains/free-nitro-gift.example \\\n  -H "Authorization: Bearer $OSTRAKON_KEY"'}
+          {`curl ${location.origin}/v1/domains/free-nitro-gift.example \\\n  -H "Authorization: Bearer $OSTRAKON_KEY"`}
         </pre>
         <div className="mt-4 flex flex-wrap gap-2">
           <Link to="/docs" className={buttonVariants({ variant: "secondary" })}>

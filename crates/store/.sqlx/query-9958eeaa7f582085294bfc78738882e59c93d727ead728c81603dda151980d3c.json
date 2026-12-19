@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select sealed_secret, confirmed_at is not null as \"confirmed!\" from totp_secrets where account_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sealed_secret",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "totp_secrets",
+            "name": "sealed_secret"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "confirmed!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "9958eeaa7f582085294bfc78738882e59c93d727ead728c81603dda151980d3c"
+}

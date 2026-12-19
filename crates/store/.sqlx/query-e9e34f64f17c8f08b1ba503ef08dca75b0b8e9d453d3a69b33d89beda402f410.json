@@ -1,0 +1,45 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into subscriptions (polar_id, account_id, status, interval, current_period_end, cancel_at_period_end,\n                polar_modified_at)\n            select $1, $2, $3, $4, $5, $6, $7 where exists (select 1 from accounts where id = $2)\n            on conflict (polar_id) do update set status = excluded.status, interval = excluded.interval,\n                current_period_end = excluded.current_period_end, cancel_at_period_end = excluded.cancel_at_period_end,\n                polar_modified_at = excluded.polar_modified_at, updated_at = now()\n            where subscriptions.polar_modified_at <= excluded.polar_modified_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        {
+          "Custom": {
+            "name": "subscription_status",
+            "kind": {
+              "Enum": [
+                "incomplete",
+                "incomplete_expired",
+                "trialing",
+                "active",
+                "past_due",
+                "canceled",
+                "unpaid"
+              ]
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "billing_interval",
+            "kind": {
+              "Enum": [
+                "month",
+                "year"
+              ]
+            }
+          }
+        },
+        "Timestamptz",
+        "Bool",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e9e34f64f17c8f08b1ba503ef08dca75b0b8e9d453d3a69b33d89beda402f410"
+}

@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select role as \"role: StaffRole\" from staff where account_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "role: StaffRole",
+        "type_info": {
+          "Custom": {
+            "name": "staff_role",
+            "kind": {
+              "Enum": [
+                "reviewer",
+                "admin"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "staff",
+            "name": "role"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "168377f864a14805a13a3e70e79499ccb3d4575d8ded207cb5e099953823ead6"
+}

@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select plan as \"plan!: Plan\" from account_plans where account_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "plan!: Plan",
+        "type_info": {
+          "Custom": {
+            "name": "plan",
+            "kind": {
+              "Enum": [
+                "free",
+                "partner"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "account_plans",
+            "name": "plan"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "2fb5679d35c05787aa06a6ac503c8bca3fa1f1a52f0d1afc83fbac22ed87412d"
+}

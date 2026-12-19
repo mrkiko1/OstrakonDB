@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into changes (entry_id, op) values ($1, $2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        {
+          "Custom": {
+            "name": "change_op",
+            "kind": {
+              "Enum": [
+                "upsert",
+                "remove"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b39725354058691b6d1599204c8115a0c594681fe2e5c43be790b9f779669189"
+}

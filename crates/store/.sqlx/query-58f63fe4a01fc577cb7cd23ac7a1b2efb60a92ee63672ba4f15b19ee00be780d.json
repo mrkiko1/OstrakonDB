@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "delete from webhook_events where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "58f63fe4a01fc577cb7cd23ac7a1b2efb60a92ee63672ba4f15b19ee00be780d"
+}

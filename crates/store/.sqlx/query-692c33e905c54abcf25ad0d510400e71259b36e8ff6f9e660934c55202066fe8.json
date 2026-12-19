@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "delete from sessions where (scope = 'site' and last_seen_at < $1) or (scope = 'staff' and last_seen_at < $2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "692c33e905c54abcf25ad0d510400e71259b36e8ff6f9e660934c55202066fe8"
+}

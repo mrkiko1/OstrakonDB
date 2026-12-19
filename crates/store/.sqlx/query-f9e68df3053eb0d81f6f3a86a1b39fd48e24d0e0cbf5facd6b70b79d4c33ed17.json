@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into sightings (entry_id, api_key_id, day) values ($1, $2, current_date) on conflict do nothing",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f9e68df3053eb0d81f6f3a86a1b39fd48e24d0e0cbf5facd6b70b79d4c33ed17"
+}

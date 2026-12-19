@@ -1,0 +1,8 @@
+{
+  "name": "@ostrakondb/hashing-wasm",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./pkg/ostrakon_hashing_wasm.js"
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select id, name, url, independent, filter as \"filter: ImportFilter\", category as \"category: Category\",\n                etag, last_ok_at\n            from import_sources where enabled order by id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "import_sources",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "import_sources",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "import_sources",
+            "name": "url"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "independent",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "import_sources",
+            "name": "independent"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "filter: ImportFilter",
+        "type_info": {
+          "Custom": {
+            "name": "import_filter",
+            "kind": {
+              "Enum": [
+                "discord-steam",
+                "all"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "import_sources",
+            "name": "filter"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "category: Category",
+        "type_info": {
+          "Custom": {
+            "name": "category",
+            "kind": {
+              "Enum": [
+                "casino",
+                "crypto",
+                "gift-phishing",
+                "qr-login",
+                "fake-staff",
+                "investment",
+                "job-offer",
+                "adult-bait",
+                "malware",
+                "spam"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "import_sources",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "etag",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "import_sources",
+            "name": "etag"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "last_ok_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "import_sources",
+            "name": "last_ok_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "8bbe59a49386623bdb2b2ec993172487d1f5d56b315d009b6f7466e387714c76"
+}

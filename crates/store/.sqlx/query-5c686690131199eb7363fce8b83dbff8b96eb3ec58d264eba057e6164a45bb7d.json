@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select exists (select 1 from never_list where domain = any($1)) as \"never!\",\n            exists (select 1 from shared_hosts where host = any($1)) as \"shared!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "never!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "shared!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "5c686690131199eb7363fce8b83dbff8b96eb3ec58d264eba057e6164a45bb7d"
+}

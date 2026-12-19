@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update api_keys set revoked_at = now() where id = $1 and account_id = $2 and revoked_at is null",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6d88eb017aa295e46ec08418a6d3c344e2286080ac68f70ef1bbfc6912f63316"
+}

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update import_sources set last_run_at = now(),\n                last_ok_at = case when $4::text is null then now() else last_ok_at end,\n                last_count = coalesce($2, last_count), etag = coalesce($3, etag), last_error = $4\n            where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "223c04095e037fa8042056468c1ebf51661e4e6f2d1ae0fa0e7340de79a5164f"
+}

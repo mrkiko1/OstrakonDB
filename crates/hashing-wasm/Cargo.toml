@@ -1,0 +1,19 @@
+[package]
+name = "ostrakon-hashing-wasm"
+description = "The hashing crate for browsers, so a dropped image is hashed without being uploaded"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "Apache-2.0"
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ostrakon-hashing.workspace = true
+wasm-bindgen = "=0.2.130"
+
+[lints]
+workspace = true

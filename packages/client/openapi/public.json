@@ -1,0 +1,2161 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OstrakonDB",
+    "description": "Confirmed Discord scam domains, links and images.",
+    "license": {
+      "name": "AGPL-3.0-only",
+      "identifier": "AGPL-3.0-only"
+    },
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/site/account/delete": {
+      "post": {
+        "tags": ["account"],
+        "summary": "Deletes the account and its keys at once. Asks for the password, since it cannot be undone.",
+        "operationId": "account_delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Confirmation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/appeals": {
+      "get": {
+        "tags": ["appeals"],
+        "summary": "The appeals this account filed while signed in.",
+        "operationId": "appeals_mine",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AppealOut"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["appeals"],
+        "summary": "Multipart: `entry_id`, `reason`, and for an image entry optionally `file`, the image itself,\nkept at most 72 hours for the reviewer.",
+        "operationId": "appeals_create",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Filed"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/appeals/dns": {
+      "post": {
+        "tags": ["appeals"],
+        "summary": "Looks for the TXT record now. DNS changes can take a while to show; try again later if not.",
+        "operationId": "appeals_check_dns",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppealOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/appeals/status": {
+      "post": {
+        "tags": ["appeals"],
+        "operationId": "appeals_status",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppealOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/checkout": {
+      "post": {
+        "tags": ["billing"],
+        "operationId": "billing_checkout",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Link"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/discord": {
+      "delete": {
+        "tags": ["account"],
+        "operationId": "account_unlink",
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/discord/callback": {
+      "get": {
+        "tags": ["account"],
+        "summary": "Discord sends the browser back here. Whatever happens, it lands on settings with the outcome.",
+        "operationId": "account_callback",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {}
+        }
+      }
+    },
+    "/site/discord/start": {
+      "get": {
+        "tags": ["account"],
+        "summary": "Sends the browser to Discord, with a one-time state tied to this account.",
+        "operationId": "account_start",
+        "responses": {
+          "303": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/email": {
+      "post": {
+        "tags": ["session"],
+        "summary": "Says whether an address is new or known. Anyone can learn this, so it is limited per address.",
+        "operationId": "session_known",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailOnly"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Known"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/email/confirm": {
+      "post": {
+        "tags": ["session"],
+        "operationId": "session_confirm",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenOnly"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/email/resend": {
+      "post": {
+        "tags": ["session"],
+        "operationId": "session_resend",
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/feed": {
+      "get": {
+        "tags": ["usage"],
+        "operationId": "usage_feed",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedStatus"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/keys": {
+      "get": {
+        "tags": ["keys"],
+        "operationId": "keys_list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KeyOut"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["keys"],
+        "operationId": "keys_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewKey"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MadeKey"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/keys/{id}": {
+      "delete": {
+        "tags": ["keys"],
+        "summary": "Stops the key at once.",
+        "operationId": "keys_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/login": {
+      "post": {
+        "tags": ["session"],
+        "summary": "The same answer for an unknown address and a wrong password, after the same work.",
+        "operationId": "session_login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailPassword"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/logout": {
+      "post": {
+        "tags": ["session"],
+        "operationId": "session_logout",
+        "responses": {
+          "204": {}
+        }
+      }
+    },
+    "/site/me": {
+      "get": {
+        "tags": ["account"],
+        "operationId": "account_me",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/password": {
+      "post": {
+        "tags": ["account"],
+        "summary": "Keeps this session and ends every other one.",
+        "operationId": "account_change_password",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/password/forgot": {
+      "post": {
+        "tags": ["session"],
+        "summary": "Always answers the same, so it cannot be used to learn which addresses have accounts.",
+        "operationId": "session_forgot",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailOnly"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/password/reset": {
+      "post": {
+        "tags": ["session"],
+        "summary": "Sets the new password and signs the account out everywhere.",
+        "operationId": "session_reset",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPassword"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/portal": {
+      "post": {
+        "tags": ["billing"],
+        "summary": "Where to cancel, switch between monthly and yearly, or change the card.",
+        "operationId": "billing_portal",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Link"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/register": {
+      "post": {
+        "tags": ["session"],
+        "operationId": "session_register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailPassword"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/search": {
+      "get": {
+        "tags": ["search"],
+        "operationId": "search_search",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "A domain, a link, or a file's SHA-256.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Found"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/search/image": {
+      "post": {
+        "tags": ["search"],
+        "summary": "A dropped image, hashed in the browser: only the hashes are sent, never the file.",
+        "operationId": "search_image",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImageQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Found"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/stats": {
+      "get": {
+        "tags": ["search"],
+        "operationId": "search_stats",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stats"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/submissions": {
+      "get": {
+        "tags": ["usage"],
+        "operationId": "usage_submissions",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Submissions"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/usage": {
+      "get": {
+        "tags": ["usage"],
+        "operationId": "usage_usage",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usage"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/domains/{domain}": {
+      "get": {
+        "tags": ["lookup"],
+        "operationId": "lookup_domain",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lookup"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/v1/feed/changes": {
+      "get": {
+        "tags": ["feed"],
+        "operationId": "feed_changes",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "description": "The last number you applied; 0 to start from the beginning.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Changes"
+                }
+              }
+            }
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/v1/feed/keys": {
+      "get": {
+        "tags": ["feed"],
+        "summary": "The keys feed responses are signed with. Pin the one the manifest names.",
+        "operationId": "feed_keys",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedKeys"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/feed/manifest": {
+      "get": {
+        "tags": ["feed"],
+        "operationId": "feed_manifest",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Manifest"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/v1/feed/snapshots/{id}": {
+      "get": {
+        "tags": ["feed"],
+        "summary": "The file is zstd compressed JSON Lines, one entry per line. Check its SHA-256 against the\nsigned manifest.",
+        "operationId": "feed_snapshot",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/zstd": {}
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/v1/feed/stream": {
+      "get": {
+        "tags": ["feed"],
+        "operationId": "feed_stream",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "description": "The last number you applied; 0 to start from the beginning.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {}
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/v1/images/lookup": {
+      "post": {
+        "tags": ["lookup"],
+        "operationId": "lookup_image",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImageQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lookup"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/v1/lookup": {
+      "post": {
+        "tags": ["lookup"],
+        "operationId": "lookup_batch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Batch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchAnswers"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/v1/sightings": {
+      "post": {
+        "tags": ["submit"],
+        "summary": "Reports a hit on a published entry, which renews it.",
+        "operationId": "submit_sighting",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Sighting"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/v1/submissions": {
+      "post": {
+        "tags": ["submit"],
+        "operationId": "submit_submit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewSubmission"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Submitted"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/v1/submissions/image": {
+      "post": {
+        "tags": ["submit"],
+        "summary": "Multipart: `file` (PNG, JPEG, WebP or GIF, up to 10 MB), `category`, and optionally `text` read\nfrom the picture and `qr`, where its QR code leads. The server hashes the file itself.",
+        "operationId": "submit_submit_image",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Submitted"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/v1/urls/lookup": {
+      "post": {
+        "tags": ["lookup"],
+        "summary": "The link goes in the body, so it stays out of every log on the way.",
+        "operationId": "lookup_url",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UrlQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lookup"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "key": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AppealOut": {
+        "type": "object",
+        "required": ["id", "type", "entry", "status", "created_at", "answer_days"],
+        "properties": {
+          "answer_days": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The target answer time, in days.",
+            "minimum": 0
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decided_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "dns": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DnsProof"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "entry": {
+            "type": "string",
+            "description": "The domain or link, or for an image its SHA-256."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reply": {
+            "type": ["string", "null"]
+          },
+          "status": {
+            "$ref": "#/components/schemas/AppealStatus"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EntryKind"
+          }
+        }
+      },
+      "AppealStatus": {
+        "type": "string",
+        "enum": ["open", "upheld", "denied"]
+      },
+      "Batch": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BatchItem"
+            }
+          }
+        }
+      },
+      "BatchAnswer": {
+        "allOf": [
+          {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Lookup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": ["string", "null"]
+              }
+            }
+          }
+        ],
+        "description": "One answer per item, in order. An item that could not be read has `error` instead."
+      },
+      "BatchAnswers": {
+        "type": "object",
+        "required": ["results"],
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BatchAnswer"
+            }
+          }
+        }
+      },
+      "BatchItem": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["value", "type"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["domain"]
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["value", "type"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["url"]
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "dhash": {
+                "type": ["string", "null"]
+              },
+              "sha256": {
+                "type": ["string", "null"]
+              },
+              "type": {
+                "type": "string",
+                "enum": ["image"]
+              }
+            }
+          }
+        ]
+      },
+      "Category": {
+        "type": "string",
+        "enum": ["casino", "crypto", "gift-phishing", "qr-login", "fake-staff", "investment", "job-offer", "adult-bait", "malware", "spam"]
+      },
+      "Changes": {
+        "type": "object",
+        "required": ["changes", "latest", "more"],
+        "properties": {
+          "changes": {
+            "type": "array",
+            "items": {},
+            "description": "Lines in order: `{\"seq\", \"op\": \"upsert\", ...entry}` or `{\"seq\", \"op\": \"remove\", \"id\"}`."
+          },
+          "latest": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "more": {
+            "type": "boolean",
+            "description": "More lines wait: ask again after the last one."
+          }
+        }
+      },
+      "CheckoutRequest": {
+        "type": "object",
+        "required": ["interval"],
+        "properties": {
+          "interval": {
+            "$ref": "#/components/schemas/Interval"
+          }
+        }
+      },
+      "Confirmation": {
+        "type": "object",
+        "required": ["password"],
+        "properties": {
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "DnsProof": {
+        "type": "object",
+        "required": ["name", "value", "verified"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Where the TXT record goes."
+          },
+          "value": {
+            "type": "string",
+            "description": "What it must say."
+          },
+          "verified": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EmailOnly": {
+        "type": "object",
+        "required": ["email"],
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "EmailPassword": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "EntryKind": {
+        "type": "string",
+        "enum": ["domain", "url", "image"]
+      },
+      "EntryOut": {
+        "type": "object",
+        "description": "A published entry.",
+        "required": ["id", "type", "category", "tier", "first_seen", "last_seen", "expires_at"],
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "dhash": {
+            "type": ["string", "null"],
+            "description": "16 hex digits. Absent for a one colour image, which only matches exactly."
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date",
+            "description": "When it expires unless it is seen again."
+          },
+          "first_seen": {
+            "type": "string",
+            "format": "date"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "last_seen": {
+            "type": "string",
+            "format": "date"
+          },
+          "sha256": {
+            "type": ["string", "null"]
+          },
+          "tier": {
+            "$ref": "#/components/schemas/Status",
+            "description": "`confirmed` or `verified`."
+          },
+          "type": {
+            "$ref": "#/components/schemas/EntryKind"
+          },
+          "value": {
+            "type": ["string", "null"],
+            "description": "The normalized domain, or the link as `host/path`."
+          }
+        }
+      },
+      "FeedKey": {
+        "type": "object",
+        "required": ["key_id", "algorithm", "public_key"],
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "public_key": {
+            "type": "string",
+            "description": "The Ed25519 public key in base64."
+          }
+        }
+      },
+      "FeedKeys": {
+        "type": "object",
+        "required": ["keys"],
+        "properties": {
+          "keys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedKey"
+            }
+          }
+        }
+      },
+      "FeedStatus": {
+        "type": "object",
+        "required": ["latest", "key_id", "public_key"],
+        "properties": {
+          "key_id": {
+            "type": "string"
+          },
+          "latest": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "public_key": {
+            "type": "string"
+          },
+          "published_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          }
+        }
+      },
+      "Filed": {
+        "type": "object",
+        "required": ["secret", "appeal"],
+        "properties": {
+          "appeal": {
+            "$ref": "#/components/schemas/AppealOut"
+          },
+          "secret": {
+            "type": "string",
+            "description": "Keep it: it is the only way to read the answer, and is never shown again."
+          }
+        }
+      },
+      "Found": {
+        "type": "object",
+        "required": ["type", "shown", "near"],
+        "properties": {
+          "entry": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EntryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "near": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NearOut"
+            }
+          },
+          "shown": {
+            "type": "string",
+            "description": "What was compared, in its normalized form."
+          },
+          "type": {
+            "$ref": "#/components/schemas/EntryKind"
+          }
+        }
+      },
+      "ImageQuery": {
+        "type": "object",
+        "properties": {
+          "dhash": {
+            "type": ["string", "null"],
+            "description": "The image's dHash in hex, for near matches."
+          },
+          "sha256": {
+            "type": ["string", "null"],
+            "description": "The file's SHA-256 in hex."
+          }
+        }
+      },
+      "Interval": {
+        "type": "string",
+        "enum": ["month", "year"]
+      },
+      "KeyOut": {
+        "type": "object",
+        "required": ["id", "name", "shown", "created_at", "can_submit"],
+        "properties": {
+          "can_submit": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "last_used_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "name": {
+            "type": "string"
+          },
+          "shown": {
+            "type": "string",
+            "description": "The key's last characters, as `ost_live_...4f2a`."
+          }
+        }
+      },
+      "Known": {
+        "type": "object",
+        "required": ["known"],
+        "properties": {
+          "known": {
+            "type": "boolean",
+            "description": "Whether the address has an account: the page then asks for its password, or for a new one."
+          }
+        }
+      },
+      "Limits": {
+        "type": "object",
+        "description": "How much an account may look up. Limits count per account, never per key.",
+        "required": ["per_second", "per_minute", "per_month", "per_batch", "stream"],
+        "properties": {
+          "per_batch": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Items in one batch lookup. A batch counts once against the second and minute, and once per\nitem against the month.",
+            "minimum": 0
+          },
+          "per_minute": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "per_month": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "per_second": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "stream": {
+            "type": "boolean",
+            "description": "Whether the push stream is open to it."
+          }
+        }
+      },
+      "Link": {
+        "type": "object",
+        "required": ["url"],
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "Lookup": {
+        "type": "object",
+        "description": "The answer to one lookup.",
+        "properties": {
+          "entry": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EntryOut",
+                "description": "The matching published entry, if any. Absent means not listed, which does not make it safe."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "near": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NearOut"
+            },
+            "description": "For images only: listed images that look alike."
+          }
+        }
+      },
+      "MadeKey": {
+        "type": "object",
+        "required": ["key", "id"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string",
+            "description": "The whole key. It is never shown again."
+          }
+        }
+      },
+      "Manifest": {
+        "type": "object",
+        "description": "Where to start syncing. Signed, with the time it was made.",
+        "required": ["latest", "key_id", "snapshots", "changes"],
+        "properties": {
+          "changes": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "latest": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "snapshots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SnapshotOut"
+            },
+            "description": "Newest first."
+          }
+        }
+      },
+      "Me": {
+        "type": "object",
+        "required": ["email", "confirmed", "plan", "limits", "discord_linked", "password_changed_at", "payments"],
+        "properties": {
+          "confirmed": {
+            "type": "boolean"
+          },
+          "discord_linked": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "password_changed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payments": {
+            "type": "boolean",
+            "description": "Whether Partner can be bought yet."
+          },
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "subscription": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "NearOut": {
+        "type": "object",
+        "description": "A listed image within 3 bits of the one looked up. Only ever a reason for staff to look: near\nhashes can be forged.",
+        "required": ["entry", "distance"],
+        "properties": {
+          "distance": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "entry": {
+            "$ref": "#/components/schemas/EntryOut"
+          }
+        }
+      },
+      "NewKey": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "NewPassword": {
+        "type": "object",
+        "required": ["token", "password"],
+        "properties": {
+          "password": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        }
+      },
+      "NewSubmission": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["value", "category", "type"],
+            "properties": {
+              "category": {
+                "$ref": "#/components/schemas/Category"
+              },
+              "type": {
+                "type": "string",
+                "enum": ["domain"]
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["value", "category", "type"],
+            "properties": {
+              "category": {
+                "$ref": "#/components/schemas/Category"
+              },
+              "type": {
+                "type": "string",
+                "enum": ["url"]
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "PasswordChange": {
+        "type": "object",
+        "required": ["current", "new"],
+        "properties": {
+          "current": {
+            "type": "string"
+          },
+          "new": {
+            "type": "string"
+          }
+        }
+      },
+      "Plan": {
+        "type": "string",
+        "enum": ["free", "partner"]
+      },
+      "Problem": {
+        "type": "object",
+        "description": "The one error body, `application/problem+json`: what failed and what to do about it.",
+        "required": ["status", "title", "detail"],
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "Sighting": {
+        "type": "object",
+        "required": ["entry_id"],
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "SnapshotOut": {
+        "type": "object",
+        "required": ["id", "seq", "url", "sha256", "bytes", "entries", "created_at"],
+        "properties": {
+          "bytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "entries": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "seq": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Every change up to this number is in it."
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "Stats": {
+        "type": "object",
+        "required": ["domains", "urls", "images"],
+        "properties": {
+          "domains": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "images": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "urls": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Status": {
+        "type": "string",
+        "enum": ["candidate", "confirmed", "verified", "rejected", "revoked", "expired"]
+      },
+      "StatusQuery": {
+        "type": "object",
+        "required": ["secret"],
+        "properties": {
+          "secret": {
+            "type": "string"
+          }
+        }
+      },
+      "SubmissionOut": {
+        "type": "object",
+        "required": ["type", "status", "sent_at"],
+        "properties": {
+          "sent_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EntryKind"
+          },
+          "value": {
+            "type": ["string", "null"]
+          }
+        }
+      },
+      "Submissions": {
+        "type": "object",
+        "required": ["approved", "recent"],
+        "properties": {
+          "approved": {
+            "type": "boolean",
+            "description": "Whether any of the account's keys may submit."
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubmissionOut"
+            }
+          }
+        }
+      },
+      "Submitted": {
+        "type": "object",
+        "required": ["entry_id", "created", "status"],
+        "properties": {
+          "created": {
+            "type": "boolean",
+            "description": "False when it joined an entry that already existed."
+          },
+          "entry_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          }
+        }
+      },
+      "SubscriptionOut": {
+        "type": "object",
+        "required": ["status", "cancel_at_period_end"],
+        "properties": {
+          "cancel_at_period_end": {
+            "type": "boolean"
+          },
+          "current_period_end": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "interval": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Interval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/SubscriptionStatus"
+          }
+        }
+      },
+      "SubscriptionStatus": {
+        "type": "string",
+        "enum": ["incomplete", "incomplete_expired", "trialing", "active", "past_due", "canceled", "unpaid"]
+      },
+      "TokenOnly": {
+        "type": "object",
+        "required": ["token"],
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        }
+      },
+      "UrlQuery": {
+        "type": "object",
+        "required": ["url"],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The full link, with its scheme."
+          }
+        }
+      },
+      "Usage": {
+        "type": "object",
+        "required": ["month", "daily", "first_day", "entries_in_feed"],
+        "properties": {
+          "daily": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Lookups per day for the last 30 days, ending today."
+          },
+          "entries_in_feed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "first_day": {
+            "type": "string",
+            "format": "date"
+          },
+          "month": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "key": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "ost_live_..."
+      }
+    }
+  }
+}

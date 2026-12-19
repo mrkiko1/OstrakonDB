@@ -3,7 +3,11 @@
 mod common;
 
 use common::{domain, image};
-use ostrakon_domain::{ActorKind, Category, ChangeOp, EntryKind, StaffRole, Status, Verdict};
+use ostrakon_domain::account::{EmailPurpose, SessionScope};
+use ostrakon_domain::{
+    ActorKind, AppealProof, AppealStatus, Category, ChangeOp, EntryKind, ImportFilter, Interval, Plan, StaffRole,
+    Status, SubscriptionStatus, Verdict,
+};
 use ostrakon_store::{MIGRATOR, Store};
 use sqlx::{AssertSqlSafe, PgPool};
 
@@ -29,6 +33,7 @@ async fn enum_labels_match_the_domain_crate(pool: PgPool) {
         )+};
     }
     check!(Category, EntryKind, Status, ActorKind, Verdict, StaffRole, ChangeOp);
+    check!(Plan, AppealStatus, AppealProof, SessionScope, EmailPurpose, SubscriptionStatus, Interval, ImportFilter);
 }
 
 #[sqlx::test(migrator = "ostrakon_store::MIGRATOR")]
@@ -89,7 +94,8 @@ async fn feed_numbers_are_unique_and_only_on_published_changes(pool: PgPool) {
         sqlx::query(AssertSqlSafe(add.clone())).execute(&pool).await.unwrap();
     }
     refused(&pool, "update changes set seq = 1").await;
-    sqlx::query("update changes set seq = id, published_at = now()").execute(&pool).await.unwrap();
+    refused(&pool, "update changes set seq = id, published_at = now()").await;
+    sqlx::query("update changes set seq = id, published_at = now(), line = '{}'").execute(&pool).await.unwrap();
     refused(&pool, "update changes set seq = 7").await;
 }
 

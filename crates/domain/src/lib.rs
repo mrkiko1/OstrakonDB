@@ -1,18 +1,30 @@
 //! What `OstrakonDB` knows about scam entries, independent of storage and transport: the entry
-//! types and trust tiers, and the one normalized form of every domain, URL and email address.
-//! Nothing here does I/O.
+//! types and trust tiers, plans and limits, appeals, and the one normalized form of every domain,
+//! URL and email address. Nothing here does I/O.
 
+pub mod account;
+pub mod appeal;
+mod billing;
+mod defang;
 mod entry;
 mod feed;
+mod import;
+pub mod intake;
 mod label;
 mod normalize;
+mod plan;
 mod review;
 mod staff;
 
+pub use appeal::{AppealProof, AppealStatus};
+pub use billing::{Interval, SubscriptionStatus};
+pub use defang::defang;
 pub use entry::{Category, EntryKind, Status, Subject};
 pub use feed::ChangeOp;
+pub use import::ImportFilter;
 pub use label::UnknownLabel;
 pub use normalize::{Domain, Email, MAX_DOMAIN, MAX_EMAIL, MAX_URL, ParseError, Url};
 pub use ostrakon_hashing::{DHash, ImageHashes, NEAR_BITS, Sha256};
+pub use plan::{Limits, Plan};
 pub use review::{ActorKind, Verdict};
 pub use staff::StaffRole;

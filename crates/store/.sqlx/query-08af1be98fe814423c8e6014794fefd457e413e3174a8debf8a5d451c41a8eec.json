@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "delete from sessions where account_id = $1 and scope = 'staff'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "08af1be98fe814423c8e6014794fefd457e413e3174a8debf8a5d451c41a8eec"
+}

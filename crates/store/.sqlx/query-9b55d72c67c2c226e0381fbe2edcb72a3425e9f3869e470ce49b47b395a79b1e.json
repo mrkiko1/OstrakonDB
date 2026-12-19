@@ -1,0 +1,80 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select e.status as \"status: Status\", e.kind as \"kind: EntryKind\",\n                exists (select 1 from claims c where c.entry_id = e.id and c.account_id = $2 and c.until > now())\n                    as \"held!\",\n                exists (select 1 from decisions d where d.entry_id = e.id and d.actor_id = $2) as \"mine!\"\n            from entries e where e.id = $1 for update of e",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status: Status",
+        "type_info": {
+          "Custom": {
+            "name": "entry_status",
+            "kind": {
+              "Enum": [
+                "candidate",
+                "confirmed",
+                "verified",
+                "rejected",
+                "revoked",
+                "expired"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind: EntryKind",
+        "type_info": {
+          "Custom": {
+            "name": "entry_kind",
+            "kind": {
+              "Enum": [
+                "domain",
+                "url",
+                "image"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "held!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "mine!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "9b55d72c67c2c226e0381fbe2edcb72a3425e9f3869e470ce49b47b395a79b1e"
+}

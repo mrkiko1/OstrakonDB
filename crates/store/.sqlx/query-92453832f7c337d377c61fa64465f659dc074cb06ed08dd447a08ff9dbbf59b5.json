@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select seq as \"seq!\", line as \"line!\" from changes where seq > $1 order by seq limit $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seq!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "changes",
+            "name": "seq"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "line!",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "changes",
+            "name": "line"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      true,
+      true
+    ]
+  },
+  "hash": "92453832f7c337d377c61fa64465f659dc074cb06ed08dd447a08ff9dbbf59b5"
+}

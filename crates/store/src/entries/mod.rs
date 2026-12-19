@@ -1,5 +1,6 @@
 //! The `entries` table: candidates and published entries alike.
 
+mod admin;
 mod insert;
 mod lookup;
 
@@ -7,7 +8,9 @@ use ostrakon_domain::{Category, DHash, EntryKind, Sha256, Status};
 use time::OffsetDateTime;
 use uuid::Uuid;
 
+pub use admin::Counts;
 pub use insert::Added;
+pub(crate) use insert::upsert;
 pub use lookup::{NEAR_LIMIT, Near};
 
 /// One entry as stored. Exactly one of `value` and `sha256` is set, by its kind.
@@ -25,16 +28,16 @@ pub struct Entry {
 }
 
 /// The columns as Postgres returns them.
-struct EntryRow {
-    id: Uuid,
-    kind: EntryKind,
-    value: Option<String>,
-    sha256: Option<Vec<u8>>,
-    dhash: Option<i64>,
-    category: Category,
-    status: Status,
-    first_seen: OffsetDateTime,
-    last_seen: OffsetDateTime,
+pub(crate) struct EntryRow {
+    pub(crate) id: Uuid,
+    pub(crate) kind: EntryKind,
+    pub(crate) value: Option<String>,
+    pub(crate) sha256: Option<Vec<u8>>,
+    pub(crate) dhash: Option<i64>,
+    pub(crate) category: Category,
+    pub(crate) status: Status,
+    pub(crate) first_seen: OffsetDateTime,
+    pub(crate) last_seen: OffsetDateTime,
 }
 
 impl TryFrom<EntryRow> for Entry {

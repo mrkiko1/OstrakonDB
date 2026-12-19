@@ -1,4 +1,6 @@
 [toolchain]
 channel = "1.98.0"
 components = ["clippy", "rustfmt"]
+# the hashing crate also runs in the browser
+targets = ["wasm32-unknown-unknown"]
 profile = "minimal"

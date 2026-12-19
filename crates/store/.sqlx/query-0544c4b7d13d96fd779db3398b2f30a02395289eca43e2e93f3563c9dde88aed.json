@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "delete from oauth_states where secret_hash = $1 and account_id = $2 and expires_at > now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0544c4b7d13d96fd779db3398b2f30a02395289eca43e2e93f3563c9dde88aed"
+}

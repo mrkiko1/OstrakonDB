@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select coalesce(u.lookups, 0) as \"n!\"\n            from generate_series(current_date - 29, current_date, interval '1 day') as g(day)\n            left join usage_daily u on u.account_id = $1 and u.day = g.day::date\n            order by g.day",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "n!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "8fc7e45c16dee0d710c4802f718165610029253fe89aea557cb867f6ec919f50"
+}

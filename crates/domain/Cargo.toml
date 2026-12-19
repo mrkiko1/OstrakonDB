@@ -11,6 +11,8 @@ publish.workspace = true
 [features]
 # Postgres encoding for the labelled enums, used by the store
 sqlx = ["dep:sqlx"]
+# OpenAPI schemas for the labelled enums, used by the HTTP crates
+openapi = ["dep:utoipa"]
 
 [dependencies]
 idna.workspace = true
@@ -21,6 +23,7 @@ sqlx = { workspace = true, optional = true, features = ["postgres"] }
 thiserror.workspace = true
 time.workspace = true
 url.workspace = true
+utoipa = { workspace = true, optional = true }
 
 [dev-dependencies]
 proptest.workspace = true

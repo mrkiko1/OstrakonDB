@@ -1,11 +1,12 @@
 import { buttonVariants, Chip } from "@heroui/react"
-import { SimpleTable, TitleRow } from "@ostrakondb/ui"
+import { messageOf, must, site } from "@ostrakondb/client"
+import { day, Empty, Failed, Pending, SimpleTable, TitleRow, useLoad } from "@ostrakondb/ui"
 import { Link } from "@tanstack/react-router"
-import { appeals } from "../../lib/sample"
 
-const tone = { Waiting: "warning", Removed: "success", Kept: "default" } as const
+const shown = { open: ["Waiting", "warning"], upheld: ["Removed", "success"], denied: ["Kept", "default"] } as const
 
 export function Appeals() {
+  const appeals = useLoad(() => must(site.GET("/site/appeals")), [])
   return (
     <>
       <TitleRow
@@ -16,20 +17,31 @@ export function Appeals() {
           </Link>
         }
       />
-      <SimpleTable
-        label="Your appeals"
-        columns={["Entry", "Sent", "Status"]}
-        rows={appeals.map((a) => ({
-          id: a.id,
-          cells: [
-            a.entry,
-            a.sent,
-            <Chip key="status" variant="soft" color={tone[a.status]}>
-              {a.status}
-            </Chip>,
-          ],
-        }))}
-      />
+      {appeals.error ? (
+        <Failed message={messageOf(appeals.error)} onRetry={appeals.reload} />
+      ) : !appeals.data ? (
+        <Pending height={160} />
+      ) : appeals.data.length === 0 ? (
+        <Empty title="No appeals">Appeals you file while signed in show here. Search for the entry first, then appeal it from its page.</Empty>
+      ) : (
+        <SimpleTable
+          label="Your appeals"
+          columns={["Entry", "Sent", "Status"]}
+          rows={appeals.data.map((a) => {
+            const [label, color] = shown[a.status]
+            return {
+              id: a.id,
+              cells: [
+                a.entry,
+                day(a.created_at),
+                <Chip key="status" variant="soft" color={color}>
+                  {label}
+                </Chip>,
+              ],
+            }
+          })}
+        />
+      )}
     </>
   )
 }

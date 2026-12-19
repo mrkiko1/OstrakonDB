@@ -2,11 +2,14 @@ language: "typescript"
 tasks:
   typecheck:
     command: "bun run tsc -p tsconfig.json"
+    deps: ["hashing-web:build"]
   test:
     command: "bun test"
   dev:
     command: "bun run vite"
+    deps: ["hashing-web:build"]
     preset: "server"
   build:
     command: "bun run vite build"
+    deps: ["hashing-web:build"]
     outputs: ["dist"]

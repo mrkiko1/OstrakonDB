@@ -1,0 +1,7 @@
+id: "hashing-web"
+language: "typescript"
+tasks:
+  build:
+    command: "./build.sh"
+    inputs: ["/crates/hashing/src/**/*", "/crates/hashing-wasm/**/*", "/Cargo.toml", "/Cargo.lock", "/rust-toolchain.toml", "build.sh"]
+    outputs: ["pkg"]

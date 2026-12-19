@@ -1,0 +1,209 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select a.id, a.entry_id, e.kind as \"kind: EntryKind\", e.value, e.sha256, a.proof as \"proof: AppealProof\",\n                a.dns_token, a.dns_verified_at is not null as \"dns_verified!\", a.reason,\n                a.status as \"status: AppealStatus\", a.reply, a.created_at, a.decided_at,\n                exists (select 1 from evidence ev where ev.appeal_id = a.id) as \"has_image!\"\n            from appeals a join entries e on e.id = a.entry_id\n            where ($1::uuid is null or a.id = $1) and ($2::uuid is null or a.account_id = $2)\n                and (not $3 or a.status = 'open')\n            order by case when $3 then a.created_at end, a.created_at desc\n            limit $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "appeals",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "entry_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "appeals",
+            "name": "entry_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "kind: EntryKind",
+        "type_info": {
+          "Custom": {
+            "name": "entry_kind",
+            "kind": {
+              "Enum": [
+                "domain",
+                "url",
+                "image"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "value",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "value"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "sha256",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "proof: AppealProof",
+        "type_info": {
+          "Custom": {
+            "name": "appeal_proof",
+            "kind": {
+              "Enum": [
+                "dns",
+                "none"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "appeals",
+            "name": "proof"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "dns_token",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "appeals",
+            "name": "dns_token"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "dns_verified!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "appeals",
+            "name": "reason"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "status: AppealStatus",
+        "type_info": {
+          "Custom": {
+            "name": "appeal_status",
+            "kind": {
+              "Enum": [
+                "open",
+                "upheld",
+                "denied"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "appeals",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "reply",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "appeals",
+            "name": "reply"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "appeals",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "decided_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "appeals",
+            "name": "decided_at"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "has_image!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bool",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      null,
+      false,
+      false,
+      true,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "d673794bdb5c3a5a037240212dcbdc97ea0bcd8a3dc246cf579a720208f772ba"
+}

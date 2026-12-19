@@ -32,7 +32,7 @@ case "${1:-start}" in
       initdb -D "$dataDir" -U ostrakon --auth=trust >/dev/null
     fi
     if ! pg_ctl -D "$dataDir" status >/dev/null 2>&1; then
-      pg_ctl -D "$dataDir" -l "$PWD/.tmp/pg.log" -o "-p $port -k $PWD/.tmp -c listen_addresses=127.0.0.1" -w start >/dev/null
+      pg_ctl -D "$dataDir" -l "$PWD/.tmp/pg.log" -o "-p $port -k $PWD/.tmp -c listen_addresses=127.0.0.1 -c max_connections=400" -w start >/dev/null
     fi
     echo "$url"
     ;;

@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select email_confirmed_at is not null as \"confirmed!\",\n                (select count(*) from api_keys where account_id = $1 and revoked_at is null) as \"keys!\"\n            from accounts where id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "confirmed!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "keys!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "ba88c58a62ae498c8db949538534cbc5dfb45298c2920c9899d013de3c866e75"
+}

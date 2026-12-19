@@ -54,6 +54,7 @@ jobs:
             ~/.cargo/bin/sqlx
             ~/.cargo/bin/cargo-sqlx
             ~/.cargo/bin/cargo-audit
+            ~/.cargo/bin/wasm-bindgen
           key: tools-${{ runner.os }}-${{ hashFiles('scripts/tools.sh', 'rust-toolchain.toml') }}
       - if: steps.tools.outputs.cache-hit != 'true'
         run: scripts/tools.sh
@@ -62,7 +63,7 @@ jobs:
         run: |
           docker run -d --name pg -p 127.0.0.1:54330:5432 \
             -e POSTGRES_USER=ostrakon -e POSTGRES_HOST_AUTH_METHOD=trust \
-            mirror.gcr.io/library/postgres:18-alpine -c fsync=off -c synchronous_commit=off
+            mirror.gcr.io/library/postgres:18-alpine -c max_connections=400 -c fsync=off -c synchronous_commit=off
           timeout 60 sh -c 'until docker exec pg pg_isready -U ostrakon -q; do sleep 1; done'
       - run: bun install --frozen-lockfile
       - run: moon run :check

@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "delete from evidence where delete_after < now() returning file_name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "file_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "evidence",
+            "name": "file_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "b6b7129b934be6d5acbae81d93a91ef74047f3203db3d0a670bf03da6764e0ea"
+}

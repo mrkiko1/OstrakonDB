@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update appeals set dns_verified_at = coalesce(dns_verified_at, now()) where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0bd93d02474361072df7c2385cdcdea160df1f79e11e9e935e11731ae74af24a"
+}

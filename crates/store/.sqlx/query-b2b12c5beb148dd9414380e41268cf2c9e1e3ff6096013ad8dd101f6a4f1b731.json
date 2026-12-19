@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "delete from claims where until < now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "b2b12c5beb148dd9414380e41268cf2c9e1e3ff6096013ad8dd101f6a4f1b731"
+}

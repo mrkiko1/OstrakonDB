@@ -1,0 +1,89 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select e.kind as \"kind: ostrakon_domain::EntryKind\", e.value, e.status as \"status: ostrakon_domain::Status\",\n                s.created_at\n            from submissions s join api_keys k on k.id = s.api_key_id join entries e on e.id = s.entry_id\n            where k.account_id = $1 order by s.created_at desc limit 50",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind: ostrakon_domain::EntryKind",
+        "type_info": {
+          "Custom": {
+            "name": "entry_kind",
+            "kind": {
+              "Enum": [
+                "domain",
+                "url",
+                "image"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "value",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "value"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "status: ostrakon_domain::Status",
+        "type_info": {
+          "Custom": {
+            "name": "entry_status",
+            "kind": {
+              "Enum": [
+                "candidate",
+                "confirmed",
+                "verified",
+                "rejected",
+                "revoked",
+                "expired"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "submissions",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "b01e6dcca51d2ccbd136f7ac317ddfd54a7696f9f0a8d821daa4fb01574386c6"
+}

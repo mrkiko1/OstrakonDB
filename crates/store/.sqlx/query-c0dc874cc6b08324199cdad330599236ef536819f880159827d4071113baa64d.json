@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update entries set last_seen = greatest(last_seen, now()), updated_at = now() where id = $1 and status = any($2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        {
+          "Custom": {
+            "name": "entry_status[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "entry_status",
+                  "kind": {
+                    "Enum": [
+                      "candidate",
+                      "confirmed",
+                      "verified",
+                      "rejected",
+                      "revoked",
+                      "expired"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c0dc874cc6b08324199cdad330599236ef536819f880159827d4071113baa64d"
+}

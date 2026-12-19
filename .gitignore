@@ -9,3 +9,4 @@ node_modules/
 dist/
 target/
 .tmp/
+packages/hashing-wasm/pkg/

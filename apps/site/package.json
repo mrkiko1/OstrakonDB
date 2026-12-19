@@ -5,6 +5,8 @@
   "dependencies": {
     "@gravity-ui/icons": "^2.24.1",
     "@heroui/react": "^3.2.9",
+    "@ostrakondb/client": "workspace:*",
+    "@ostrakondb/hashing-wasm": "workspace:*",
     "@ostrakondb/ui": "workspace:*",
     "@tanstack/react-router": "^1.171.0",
     "react": "^19.3.1",

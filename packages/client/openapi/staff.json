@@ -1,0 +1,1193 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OstrakonDB staff",
+    "description": "The review console's API.",
+    "license": {
+      "name": "AGPL-3.0-only",
+      "identifier": "AGPL-3.0-only"
+    },
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/staff/appeals": {
+      "get": {
+        "tags": ["appeals"],
+        "operationId": "appeals_list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AppealItem"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/appeals/{id}/decide": {
+      "post": {
+        "tags": ["appeals"],
+        "operationId": "appeals_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppealDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/appeals/{id}/image": {
+      "get": {
+        "tags": ["appeals"],
+        "operationId": "appeals_image",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {}
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/audit": {
+      "get": {
+        "tags": ["audit"],
+        "operationId": "audit_page",
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "description": "The id of the last line already shown; leave out for the newest.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditOut"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/entries": {
+      "get": {
+        "tags": ["entries"],
+        "operationId": "entries_find",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "The start of a domain or link, or a whole SHA-256.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EntryItem"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/entries/{id}/revoke": {
+      "post": {
+        "tags": ["entries"],
+        "operationId": "entries_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reason"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/hosts/{list}": {
+      "get": {
+        "tags": ["hosts"],
+        "operationId": "hosts_list",
+        "parameters": [
+          {
+            "name": "list",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/List"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HostOut"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["hosts"],
+        "operationId": "hosts_add",
+        "parameters": [
+          {
+            "name": "list",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/List"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewHost"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/hosts/{list}/{host}": {
+      "delete": {
+        "tags": ["hosts"],
+        "operationId": "hosts_remove",
+        "parameters": [
+          {
+            "name": "list",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/List"
+            }
+          },
+          {
+            "name": "host",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/login": {
+      "post": {
+        "tags": ["auth"],
+        "operationId": "auth_login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/logout": {
+      "post": {
+        "tags": ["auth"],
+        "operationId": "auth_logout",
+        "responses": {
+          "204": {}
+        }
+      }
+    },
+    "/staff/me": {
+      "get": {
+        "tags": ["auth"],
+        "operationId": "auth_me",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/overview": {
+      "get": {
+        "tags": ["review"],
+        "operationId": "review_overview",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/partner": {
+      "post": {
+        "tags": ["entries"],
+        "operationId": "entries_partner",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Grant"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/queue": {
+      "get": {
+        "tags": ["review"],
+        "operationId": "review_queue",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Item"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/queue/{id}/claim": {
+      "post": {
+        "tags": ["review"],
+        "summary": "Holds an item for this reviewer, so nobody else decides it meanwhile.",
+        "operationId": "review_claim",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/queue/{id}/decide": {
+      "post": {
+        "tags": ["review"],
+        "operationId": "review_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecidedOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/queue/{id}/image": {
+      "get": {
+        "tags": ["review"],
+        "summary": "The image, for the reviewer holding the item. Every view is in the audit log.",
+        "operationId": "review_image",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {}
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/submitters": {
+      "get": {
+        "tags": ["submitters"],
+        "operationId": "submitters_list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SubmitterOut"
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/submitters/{key}": {
+      "post": {
+        "tags": ["submitters"],
+        "operationId": "submitters_approve",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Approval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/totp": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Checks a code. Each code works once; the first accepted one also confirms the setup.",
+        "operationId": "auth_verify",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Code"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/totp/setup": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Makes a new secret while none is confirmed. Once a code was accepted, the secret never shows again.",
+        "operationId": "auth_setup",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TotpSetup"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AppealDecision": {
+        "type": "object",
+        "required": ["uphold", "reply"],
+        "properties": {
+          "reply": {
+            "type": "string"
+          },
+          "uphold": {
+            "type": "boolean",
+            "description": "True when the entry was wrong: it is revoked and a removal goes out."
+          }
+        }
+      },
+      "AppealItem": {
+        "type": "object",
+        "required": ["id", "entry_id", "type", "title", "reason", "proof", "dns_verified", "has_image", "created_at"],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dns_verified": {
+            "type": "boolean",
+            "description": "Whether the owner placed the DNS record, for domain and link appeals."
+          },
+          "entry_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "has_image": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "proof": {
+            "$ref": "#/components/schemas/AppealProof"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EntryKind"
+          }
+        }
+      },
+      "AppealProof": {
+        "type": "string",
+        "enum": ["dns", "none"]
+      },
+      "Approval": {
+        "type": "object",
+        "required": ["approved"],
+        "properties": {
+          "approved": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AuditOut": {
+        "type": "object",
+        "required": ["id", "at", "action", "detail"],
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "actor": {
+            "type": ["string", "null"],
+            "description": "The staff member's email, or none for the system."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "detail": {},
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "target": {
+            "type": ["string", "null"]
+          }
+        }
+      },
+      "Category": {
+        "type": "string",
+        "enum": ["casino", "crypto", "gift-phishing", "qr-login", "fake-staff", "investment", "job-offer", "adult-bait", "malware", "spam"]
+      },
+      "Code": {
+        "type": "object",
+        "required": ["code"],
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "DecidedOut": {
+        "type": "object",
+        "properties": {
+          "report": {
+            "type": ["string", "null"],
+            "description": "What to do next, after illegal content."
+          },
+          "status": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Status",
+                "description": "The entry's status now, or none when it was deleted."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "DecisionIn": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["category", "decision"],
+            "properties": {
+              "category": {
+                "$ref": "#/components/schemas/Category"
+              },
+              "decision": {
+                "type": "string",
+                "enum": ["confirm"]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["decision"],
+            "properties": {
+              "decision": {
+                "type": "string",
+                "enum": ["reject"]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["decision"],
+            "properties": {
+              "decision": {
+                "type": "string",
+                "enum": ["explicit"]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["decision"],
+            "properties": {
+              "decision": {
+                "type": "string",
+                "enum": ["illegal"]
+              }
+            }
+          }
+        ]
+      },
+      "EntryItem": {
+        "type": "object",
+        "required": ["id", "type", "title", "category", "status", "last_seen"],
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "last_seen": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EntryKind"
+          }
+        }
+      },
+      "EntryKind": {
+        "type": "string",
+        "enum": ["domain", "url", "image"]
+      },
+      "Grant": {
+        "type": "object",
+        "required": ["email", "granted", "reason"],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "granted": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "HostOut": {
+        "type": "object",
+        "required": ["host", "reason", "added_at"],
+        "properties": {
+          "added_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "host": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "Item": {
+        "type": "object",
+        "required": ["id", "type", "title", "category", "second_look", "sent_by", "needs_care", "held"],
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "dhash": {
+            "type": ["string", "null"]
+          },
+          "held": {
+            "type": "boolean"
+          },
+          "hours_left": {
+            "type": ["integer", "null"],
+            "format": "int64",
+            "description": "Hours until the image copy is deleted."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "needs_care": {
+            "type": "boolean",
+            "description": "The link has something that looks like a Discord ID or a token in it."
+          },
+          "qr_target": {
+            "type": ["string", "null"]
+          },
+          "second_look": {
+            "type": "boolean",
+            "description": "A second look: one reviewer confirmed it, a second makes it verified."
+          },
+          "sent_by": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": ["string", "null"]
+          },
+          "text_read": {
+            "type": ["string", "null"]
+          },
+          "title": {
+            "type": "string",
+            "description": "Defanged, so it cannot be clicked or opened from here."
+          },
+          "type": {
+            "$ref": "#/components/schemas/EntryKind"
+          }
+        }
+      },
+      "List": {
+        "type": "string",
+        "enum": ["never", "shared"]
+      },
+      "Login": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "Me": {
+        "type": "object",
+        "required": ["email", "role", "second_factor", "totp_ready"],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/StaffRole"
+          },
+          "second_factor": {
+            "type": "boolean",
+            "description": "Whether the code was entered for this session."
+          },
+          "totp_ready": {
+            "type": "boolean",
+            "description": "Whether an authenticator app is set up yet."
+          }
+        }
+      },
+      "NewHost": {
+        "type": "object",
+        "required": ["host", "reason"],
+        "properties": {
+          "host": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "Overview": {
+        "type": "object",
+        "required": ["waiting", "deleting_within_a_day", "open_appeals", "decisions", "recent"],
+        "properties": {
+          "decisions": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Decisions per day for the last 30 days, ending today."
+          },
+          "deleting_within_a_day": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "open_appeals": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecentOut"
+            }
+          },
+          "waiting": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "description": "The one error body, `application/problem+json`: what failed and what to do about it.",
+        "required": ["status", "title", "detail"],
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "Reason": {
+        "type": "object",
+        "required": ["reason"],
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "RecentOut": {
+        "type": "object",
+        "required": ["id", "type", "title", "verdict", "at"],
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EntryKind"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict"
+          }
+        }
+      },
+      "StaffRole": {
+        "type": "string",
+        "enum": ["reviewer", "admin"]
+      },
+      "Status": {
+        "type": "string",
+        "enum": ["candidate", "confirmed", "verified", "rejected", "revoked", "expired"]
+      },
+      "SubmitterOut": {
+        "type": "object",
+        "required": ["key_id", "name", "email", "can_submit", "submissions", "created_at"],
+        "properties": {
+          "can_submit": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "email": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "submissions": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "TotpSetup": {
+        "type": "object",
+        "required": ["uri", "secret"],
+        "properties": {
+          "secret": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string",
+            "description": "For the authenticator app to scan as a QR code, or to type in."
+          }
+        }
+      },
+      "Verdict": {
+        "type": "string",
+        "enum": ["confirm", "reject", "purge", "revoke"]
+      }
+    }
+  }
+}

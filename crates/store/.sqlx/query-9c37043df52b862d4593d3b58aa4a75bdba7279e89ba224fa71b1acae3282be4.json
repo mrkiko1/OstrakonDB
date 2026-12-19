@@ -1,0 +1,201 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select c.id as change_id, c.op as \"op: ChangeOp\", e.id, e.kind as \"kind: EntryKind\", e.value, e.sha256,\n                e.dhash, e.category as \"category: Category\", e.status as \"status: Status\", e.first_seen, e.last_seen\n            from changes c join entries e on e.id = c.entry_id\n            where c.seq is null order by c.id limit $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "change_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "changes",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "op: ChangeOp",
+        "type_info": {
+          "Custom": {
+            "name": "change_op",
+            "kind": {
+              "Enum": [
+                "upsert",
+                "remove"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "changes",
+            "name": "op"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "kind: EntryKind",
+        "type_info": {
+          "Custom": {
+            "name": "entry_kind",
+            "kind": {
+              "Enum": [
+                "domain",
+                "url",
+                "image"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "value",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "value"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "sha256",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "dhash",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "dhash"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "category: Category",
+        "type_info": {
+          "Custom": {
+            "name": "category",
+            "kind": {
+              "Enum": [
+                "casino",
+                "crypto",
+                "gift-phishing",
+                "qr-login",
+                "fake-staff",
+                "investment",
+                "job-offer",
+                "adult-bait",
+                "malware",
+                "spam"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "status: Status",
+        "type_info": {
+          "Custom": {
+            "name": "entry_status",
+            "kind": {
+              "Enum": [
+                "candidate",
+                "confirmed",
+                "verified",
+                "rejected",
+                "revoked",
+                "expired"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "first_seen",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "first_seen"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "last_seen",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "last_seen"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "9c37043df52b862d4593d3b58aa4a75bdba7279e89ba224fa71b1acae3282be4"
+}

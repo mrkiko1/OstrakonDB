@@ -211,3 +211,18 @@
   }
   /* biome-ignore-end lint/complexity/noImportantStyles: end of reduced motion */
 }
+
+/* a loading placeholder breathes, unless motion is reduced */
+.pending {
+  animation: pending 1.4s ease-in-out infinite;
+}
+@keyframes pending {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pending {
+    animation: none;
+  }
+}

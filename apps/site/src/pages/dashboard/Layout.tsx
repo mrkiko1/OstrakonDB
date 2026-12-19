@@ -1,9 +1,10 @@
 import { ArrowsRotateLeft, ArrowUpFromLine, ChartColumn, ChevronDown, CreditCard, Gear, House, Key, ScalesBalanced, Xmark } from "@gravity-ui/icons"
 import { Avatar, Button, buttonVariants, Card, toast } from "@heroui/react"
-import { type NavEntry, Shell } from "@ostrakondb/ui"
-import { Link, Outlet } from "@tanstack/react-router"
+import { Failure, messageOf, must, site } from "@ostrakondb/client"
+import { Failed, type NavEntry, Pending, Shell, useLoad } from "@ostrakondb/ui"
+import { Link, Navigate, Outlet } from "@tanstack/react-router"
 import { useCallback, useState } from "react"
-import { account } from "../../lib/sample"
+import { MeContext } from "../../lib/me"
 
 const nav: NavEntry[] = [
   { to: "/dashboard", label: "Overview", icon: House },
@@ -48,6 +49,9 @@ function Upgrade() {
 
 export function DashboardLayout() {
   const search = useCallback(() => toast("Search is not built yet."), [])
+  const me = useLoad(() => must(site.GET("/site/me")), [])
+  if (me.error instanceof Failure && me.error.status === 401) return <Navigate to="/signin" />
+  const email = me.data?.email ?? ""
   return (
     <Shell
       area="by Keroku"
@@ -55,18 +59,26 @@ export function DashboardLayout() {
       nav={nav}
       docs="/docs"
       onSearch={search}
-      extra={<Upgrade />}
+      extra={me.data?.plan === "free" ? <Upgrade /> : undefined}
       account={
         <Link to="/dashboard/settings" className="dash-user-row">
           <Avatar className="size-5">
-            <Avatar.Fallback className="bg-accent text-xs text-accent-foreground">{account.email[0]?.toUpperCase()}</Avatar.Fallback>
+            <Avatar.Fallback className="bg-accent text-xs text-accent-foreground">{email[0]?.toUpperCase()}</Avatar.Fallback>
           </Avatar>
-          <span className="truncate">{account.email}</span>
+          <span className="truncate">{email}</span>
           <ChevronDown aria-hidden className="ml-auto size-4 shrink-0" />
         </Link>
       }
     >
-      <Outlet />
+      {me.data ? (
+        <MeContext value={{ me: me.data, reload: me.reload }}>
+          <Outlet />
+        </MeContext>
+      ) : me.error ? (
+        <Failed message={messageOf(me.error)} onRetry={me.reload} />
+      ) : (
+        <Pending height={240} />
+      )}
     </Shell>
   )
 }

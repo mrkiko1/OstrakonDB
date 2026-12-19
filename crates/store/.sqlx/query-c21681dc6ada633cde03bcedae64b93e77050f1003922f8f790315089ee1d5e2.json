@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into email_tokens (secret_hash, account_id, purpose, expires_at) values ($1, $2, $3, $4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Uuid",
+        {
+          "Custom": {
+            "name": "email_purpose",
+            "kind": {
+              "Enum": [
+                "confirm",
+                "reset"
+              ]
+            }
+          }
+        },
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c21681dc6ada633cde03bcedae64b93e77050f1003922f8f790315089ee1d5e2"
+}

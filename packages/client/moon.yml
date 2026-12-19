@@ -1,0 +1,14 @@
+language: "typescript"
+tasks:
+  typecheck:
+    command: "bun run tsc -p tsconfig.json"
+  # rewrites the OpenAPI documents and types from the Rust code
+  generate:
+    command: "./generate.sh"
+    options:
+      cache: false
+      runInCI: false
+  # fails when the committed types no longer match the Rust code
+  check:
+    script: 'tmp="$(mktemp -d)" && ./generate.sh "$tmp" && diff -r openapi "$tmp/openapi" && diff -r src/public.ts "$tmp/src/public.ts" && diff src/staff.ts "$tmp/src/staff.ts"'
+    inputs: ["/crates/**/*", "/Cargo.lock", "src/**/*", "openapi/**/*", "generate.sh"]

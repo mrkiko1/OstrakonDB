@@ -1,0 +1,39 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "delete from email_tokens where secret_hash = $1 and purpose = $2 and expires_at > now() returning account_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "account_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "email_tokens",
+            "name": "account_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        {
+          "Custom": {
+            "name": "email_purpose",
+            "kind": {
+              "Enum": [
+                "confirm",
+                "reset"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "96f2fef845df28804dd35f6a94d62a58d433253800ed38af82942c8dc16208b3"
+}

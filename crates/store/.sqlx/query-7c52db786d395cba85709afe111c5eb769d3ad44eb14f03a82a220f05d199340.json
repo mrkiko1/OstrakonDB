@@ -1,0 +1,39 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into decisions (entry_id, actor_id, actor_kind, verdict) values ($1, $2, $3, $4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        {
+          "Custom": {
+            "name": "actor_kind",
+            "kind": {
+              "Enum": [
+                "human",
+                "agent"
+              ]
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "verdict",
+            "kind": {
+              "Enum": [
+                "confirm",
+                "reject",
+                "purge",
+                "revoke"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7c52db786d395cba85709afe111c5eb769d3ad44eb14f03a82a220f05d199340"
+}
