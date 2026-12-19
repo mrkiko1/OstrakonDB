@@ -114,7 +114,8 @@ pub async fn changes(
         return Err(ApiError::BadRequest("after must be 0 or more.".into()));
     }
     let oldest = state.store.snapshots().await?.last().map(|s| s.seq);
-    if oldest.is_some_and(|oldest| q.after < oldest) {
+    // 0 replays the whole log, which is never cut: a new consumer needs nothing else
+    if q.after > 0 && oldest.is_some_and(|oldest| q.after < oldest) {
         return Err(ApiError::Gone(
             "You are further behind than the oldest snapshot. Load the latest snapshot, then ask again.",
         ));

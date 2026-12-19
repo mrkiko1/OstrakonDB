@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select\n            (select count(distinct d.actor_id) from decisions d join entries e on e.id = d.entry_id\n                where d.entry_id = $1 and d.verdict = 'confirm' and d.actor_kind = 'human'\n                    and d.created_at > coalesce(e.reopened_at, '-infinity')) as \"approvals!\",\n            exists (select 1 from import_listings l join import_sources s on s.id = l.source_id\n                where l.entry_id = $1 and s.independent and l.last_listed_at > now() - interval '7 days')\n                as \"independent!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "approvals!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "independent!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "cdab2c029583107f18774857d2f3ff3592ccf0e0e758959f7a2efb437ef609c9"
+}

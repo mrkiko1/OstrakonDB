@@ -151,6 +151,7 @@ impl Store {
 
     /// Lets a key submit, or stops it. False when there is no such live key.
     pub async fn set_submit_approval(&self, key: Uuid, approved: bool, by: Uuid) -> Result<bool, sqlx::Error> {
+        let mut tx = self.pool.begin().await?;
         let done = sqlx::query!(
             "update api_keys set
                 submit_approved_at = case when $2 then coalesce(submit_approved_at, now()) end,
@@ -160,9 +161,15 @@ impl Store {
             approved,
             by
         )
-        .execute(&self.pool)
+        .execute(&mut *tx)
         .await?;
-        Ok(done.rows_affected() == 1)
+        if done.rows_affected() != 1 {
+            return Ok(false);
+        }
+        let action = if approved { "key.approve" } else { "key.unapprove" };
+        crate::audit::append(&mut tx, Some(by), action, Some(&key.to_string()), serde_json::json!({})).await?;
+        tx.commit().await?;
+        Ok(true)
     }
 }
 

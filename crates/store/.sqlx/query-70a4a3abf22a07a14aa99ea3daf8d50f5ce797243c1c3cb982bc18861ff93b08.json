@@ -1,0 +1,43 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into appeals (entry_id, account_id, secret_hash, proof, dns_token, reason)\n            values ($1, $2, $3, $4, $5, $6) returning id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "appeals",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bytea",
+        {
+          "Custom": {
+            "name": "appeal_proof",
+            "kind": {
+              "Enum": [
+                "dns",
+                "none"
+              ]
+            }
+          }
+        },
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "70a4a3abf22a07a14aa99ea3daf8d50f5ce797243c1c3cb982bc18861ff93b08"
+}

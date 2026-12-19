@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update entries e set last_seen = greatest(e.last_seen, now()), updated_at = now()\n            from import_listings l join import_sources s on s.id = l.source_id\n            where l.entry_id = e.id and s.id = $1 and l.last_listed_at > s.last_ok_at - interval '1 hour'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "eaf9cb3133c6cb31ab68ec928372a054eefd60c316d68009e2106af68d1c2ecd"
+}

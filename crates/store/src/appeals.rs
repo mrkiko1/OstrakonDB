@@ -9,6 +9,8 @@ use crate::Store;
 use crate::audit::append;
 use crate::review::{change, set_status};
 
+/// Most appeals one entry may have waiting, so nobody can fill the queue or the disk with them.
+pub const OPEN_PER_ENTRY: i64 = 3;
 /// Most open appeals the console lists at once.
 pub const APPEALS_PAGE: i64 = 100;
 
@@ -45,6 +47,8 @@ pub struct AppealView {
 pub enum AppealError {
     #[error("That entry is not listed, so there is nothing to appeal.")]
     NotListed,
+    #[error("This entry already has appeals waiting. We will answer those first.")]
+    TooMany,
     #[error("That appeal was already decided.")]
     AlreadyDecided,
     #[error(transparent)]
@@ -52,23 +56,41 @@ pub enum AppealError {
 }
 
 impl Store {
-    /// Files an appeal against a published entry.
+    /// Files an appeal against a published entry that has room for another. The entry is locked, so
+    /// parallel requests cannot pass the limit together.
     pub async fn create_appeal(&self, a: NewAppeal<'_>) -> Result<Uuid, AppealError> {
+        let mut tx = self.pool.begin().await?;
         sqlx::query_scalar!(
+            "select id from entries where id = $1 and status = any($2) for update",
+            a.entry,
+            &Status::PUBLISHED[..] as &[Status]
+        )
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or(AppealError::NotListed)?;
+        let open = sqlx::query_scalar!(
+            r#"select count(*) as "n!" from appeals where entry_id = $1 and status = 'open'"#,
+            a.entry
+        )
+        .fetch_one(&mut *tx)
+        .await?;
+        if open >= OPEN_PER_ENTRY {
+            return Err(AppealError::TooMany);
+        }
+        let id = sqlx::query_scalar!(
             "insert into appeals (entry_id, account_id, secret_hash, proof, dns_token, reason)
-            select $1, $2, $3, $4, $5, $6 from entries where id = $1 and status = any($7)
-            returning id",
+            values ($1, $2, $3, $4, $5, $6) returning id",
             a.entry,
             a.account,
             a.secret_hash,
             a.proof as AppealProof,
             a.dns_token,
-            a.reason,
-            &Status::PUBLISHED[..] as &[Status]
+            a.reason
         )
-        .fetch_optional(&self.pool)
-        .await?
-        .ok_or(AppealError::NotListed)
+        .fetch_one(&mut *tx)
+        .await?;
+        tx.commit().await?;
+        Ok(id)
     }
 
     pub async fn appeal_by_secret(&self, secret_hash: &[u8]) -> Result<Option<AppealView>, sqlx::Error> {

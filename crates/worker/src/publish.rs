@@ -15,7 +15,7 @@ pub async fn snapshot(w: &Worker) -> Result<(), JobError> {
     if newest == Some(head) {
         return Ok(());
     }
-    let written = ostrakon_feed::write_snapshot(&w.store, &w.snapshot_dir).await?;
+    let written = ostrakon_feed::write_snapshot(&w.store, &w.snapshot_dir, &w.signer).await?;
     tracing::info!(seq = written.seq, entries = written.entries, bytes = written.bytes, "snapshot written");
     for old in w.store.prune_snapshots().await? {
         match tokio::fs::remove_file(w.snapshot_dir.join(&old)).await {

@@ -54,7 +54,7 @@ impl Store {
                     continue;
                 }
                 Err(IntakeError::Database(e)) => return Err(e),
-                Ok(()) => {}
+                Ok(_) => {}
             }
             let entry = upsert(&mut tx, &subject, source.category).await?;
             count.listed += 1;
@@ -87,6 +87,31 @@ impl Store {
         }
         tx.commit().await?;
         Ok(count)
+    }
+
+    /// A list that has not changed still names what it named, so those entries count as seen today.
+    pub async fn renew_listings(&self, source: &str) -> Result<u64, sqlx::Error> {
+        let mut tx = self.pool.begin().await?;
+        let renewed = sqlx::query!(
+            "update entries e set last_seen = greatest(e.last_seen, now()), updated_at = now()
+            from import_listings l join import_sources s on s.id = l.source_id
+            where l.entry_id = e.id and s.id = $1 and l.last_listed_at > s.last_ok_at - interval '1 hour'",
+            source
+        )
+        .execute(&mut *tx)
+        .await?;
+        sqlx::query!(
+            "update import_listings l set last_listed_at = now() from import_sources s
+            where l.source_id = s.id and s.id = $1 and l.last_listed_at > s.last_ok_at - interval '1 hour'",
+            source
+        )
+        .execute(&mut *tx)
+        .await?;
+        sqlx::query!("update import_sources set last_run_at = now(), last_ok_at = now() where id = $1", source)
+            .execute(&mut *tx)
+            .await?;
+        tx.commit().await?;
+        Ok(renewed.rows_affected())
     }
 
     /// Records how a run ended: its count and new `ETag`, or its error.

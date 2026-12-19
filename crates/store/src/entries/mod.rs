@@ -2,16 +2,13 @@
 
 mod admin;
 mod insert;
-mod lookup;
 
 use ostrakon_domain::{Category, DHash, EntryKind, Sha256, Status};
 use time::OffsetDateTime;
 use uuid::Uuid;
 
-pub use admin::Counts;
 pub use insert::Added;
 pub(crate) use insert::upsert;
-pub use lookup::{NEAR_LIMIT, Near};
 
 /// One entry as stored. Exactly one of `value` and `sha256` is set, by its kind.
 #[derive(Debug, Clone, PartialEq, Eq)]

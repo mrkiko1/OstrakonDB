@@ -1,7 +1,7 @@
 use std::io::Cursor;
 
-use image::{DynamicImage, ImageFormat, RgbImage};
-use ostrakon_hashing::{ImageError, MAX_BYTES, decode, hash_image};
+use image::{DynamicImage, ImageFormat, RgbImage, Rgba, RgbaImage};
+use ostrakon_hashing::{ImageError, MAX_BYTES, NEAR_BITS, decode, hash_image};
 
 fn encode(image: &DynamicImage, format: ImageFormat) -> Vec<u8> {
     let mut out = Cursor::new(Vec::new());
@@ -63,7 +63,7 @@ fn near_copies_stay_close_and_others_do_not() {
     let a = hash_image(&original).unwrap().dhash.unwrap();
     let smaller = decode(&original).unwrap().resize_exact(150, 100, image::imageops::FilterType::Triangle);
     let b = hash_image(&encode(&smaller, ImageFormat::Jpeg)).unwrap().dhash.unwrap();
-    assert!(a.is_near(b), "resized and recompressed copy is {} bits away", a.distance(b));
+    assert!(a.is_near(b, NEAR_BITS), "resized and recompressed copy is {} bits away", a.distance(b));
 
     let c = hash_image(&vector_image("odd-size.png")).unwrap().dhash.unwrap();
     assert!(a.distance(c) >= 10, "a different image is only {} bits away", a.distance(c));
@@ -75,4 +75,21 @@ fn exact_hash_is_of_the_file_not_the_pixels() {
     let png = hash_image(&encode(&image, ImageFormat::Png)).unwrap();
     let gif = hash_image(&encode(&image, ImageFormat::Gif)).unwrap();
     assert_ne!(png.sha256, gif.sha256);
+}
+
+/// Editors keep whatever colour sits under a clear pixel. Alpha is applied before luminance, over
+/// black as Keroku does, so two files that look the same hash the same.
+#[test]
+fn colour_hidden_under_clear_pixels_changes_nothing() {
+    let png = |hidden: [u8; 3]| {
+        let image = RgbaImage::from_fn(90, 80, |x, y| {
+            let shade = u8::try_from((x * 7 + y * 3) % 256).unwrap();
+            if (x + y) % 3 == 0 { Rgba([hidden[0], hidden[1], hidden[2], 0]) } else { Rgba([shade, shade, shade, 200]) }
+        });
+        encode(&DynamicImage::ImageRgba8(image), ImageFormat::Png)
+    };
+    let black = hash_image(&png([0, 0, 0])).unwrap();
+    let loud = hash_image(&png([255, 0, 200])).unwrap();
+    assert_ne!(black.sha256, loud.sha256);
+    assert_eq!(black.dhash, loud.dhash);
 }

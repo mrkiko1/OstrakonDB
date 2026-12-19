@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into claims (entry_id, account_id, until)\n            select id, $2, now() + make_interval(mins => $3) from entries\n            where id = $1 and status in ('candidate', 'confirmed')\n            on conflict (entry_id) do update set account_id = excluded.account_id, until = excluded.until\n            where claims.until < now() or claims.account_id = excluded.account_id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "54a8a7a3712a965e16deddb6802a94eeb2f4ae1c9df2ab8325b34656f2132f20"
+}

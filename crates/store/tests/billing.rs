@@ -53,8 +53,8 @@ async fn an_older_delivery_never_overwrites_a_newer_one(pool: PgPool) {
 #[sqlx::test(migrator = "ostrakon_store::MIGRATOR")]
 async fn each_delivery_is_handled_once(pool: PgPool) {
     let store = Store::from_pool(pool.clone());
-    assert!(store.first_delivery("msg_1").await.unwrap());
-    assert!(!store.first_delivery("msg_1").await.unwrap());
-    store.forget_delivery("msg_1").await.unwrap();
-    assert!(store.first_delivery("msg_1").await.unwrap(), "a failed delivery is retried");
+    assert!(!store.delivered("msg_1").await.unwrap(), "an unhandled delivery is handled on its retry");
+    store.mark_delivered("msg_1").await.unwrap();
+    store.mark_delivered("msg_1").await.unwrap();
+    assert!(store.delivered("msg_1").await.unwrap());
 }

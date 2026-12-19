@@ -85,5 +85,6 @@ pub async fn revoke(
     if !state.store.revoke_key(s.account_id, id).await? {
         return Err(ApiError::NotFound("You have no live key with that id."));
     }
+    state.limits.keys.invalidate_all();
     Ok(StatusCode::NO_CONTENT)
 }

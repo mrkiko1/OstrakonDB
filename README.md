@@ -76,13 +76,14 @@ To regenerate the dHash test vectors from Keroku, see [crates/hashing/README.md]
 | `apps/console` | Staff review console |
 | `packages/ui`, `packages/client`, `packages/hashing-wasm` | Shared UI, the generated API client, image hashing in the browser |
 | `crates/*` | The Rust backend: one binary, `ostrakon`, with public, staff and worker roles |
+| `ATTRIBUTION.md`, `LICENSE-DATA` | What goes inside every snapshot bundle |
 | `scripts` | Local database, development runner and tool installs |
 
 Every crate is listed in [docs/PLAN.md](docs/PLAN.md), which also holds what gets built and why. The look is defined in [DESIGN.md](DESIGN.md). Every setting the server reads is in [.env.example](.env.example).
 
 ## Licenses
 
-Code is AGPL-3.0 ([LICENSE](LICENSE)), `crates/hashing` is Apache-2.0 ([its LICENSE](crates/hashing/LICENSE)) and the published data is CC BY 4.0 ([LICENSE-DATA](LICENSE-DATA)).
+Code is AGPL-3.0 ([LICENSE](LICENSE)), `crates/hashing` and `crates/index` are Apache-2.0 ([LICENSE](crates/hashing/LICENSE)) and the published data is CC BY 4.0 ([LICENSE-DATA](LICENSE-DATA)).
 
 ## Issues and fixes
 

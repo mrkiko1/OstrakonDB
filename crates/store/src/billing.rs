@@ -28,17 +28,19 @@ pub struct Subscription {
 }
 
 impl Store {
-    /// Notes a webhook delivery. False when it was already handled.
-    pub async fn first_delivery(&self, webhook_id: &str) -> Result<bool, sqlx::Error> {
-        let new = sqlx::query!("insert into webhook_events (id) values ($1) on conflict do nothing", webhook_id)
-            .execute(&self.pool)
-            .await?;
-        Ok(new.rows_affected() == 1)
+    /// Whether this delivery was already handled.
+    pub async fn delivered(&self, webhook_id: &str) -> Result<bool, sqlx::Error> {
+        sqlx::query_scalar!(r#"select exists (select 1 from webhook_events where id = $1) as "seen!""#, webhook_id)
+            .fetch_one(&self.pool)
+            .await
     }
 
-    /// Forgets a delivery whose handling failed, so Polar's retry is handled.
-    pub async fn forget_delivery(&self, webhook_id: &str) -> Result<(), sqlx::Error> {
-        sqlx::query!("delete from webhook_events where id = $1", webhook_id).execute(&self.pool).await?;
+    /// Notes a delivery once it is handled. Until then a retry is handled again, which is harmless:
+    /// a state is stored only when it is no older than the one there.
+    pub async fn mark_delivered(&self, webhook_id: &str) -> Result<(), sqlx::Error> {
+        sqlx::query!("insert into webhook_events (id) values ($1) on conflict do nothing", webhook_id)
+            .execute(&self.pool)
+            .await?;
         Ok(())
     }
 

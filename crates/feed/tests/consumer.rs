@@ -2,10 +2,14 @@
 //! entries, through confirmations, a second review, revocation and expiry.
 
 use std::collections::BTreeMap;
+use std::io::Read;
 
 use ostrakon_domain::{ActorKind, Category, Domain, Subject};
+use ostrakon_feed::FeedSigner;
+use ostrakon_index::{Index, domain_key};
 use ostrakon_store::{Decision, Store};
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -95,4 +99,60 @@ async fn a_consumer_stays_in_sync(pool: PgPool) {
         consumer.entries.iter().map(|(id, line)| (id.clone(), line["tier"].as_str().unwrap().to_owned())).collect();
     assert_eq!(mirror, published(&store).await);
     assert_eq!(mirror.get(&first.to_string()).map(String::as_str), Some("verified"));
+}
+
+/// Splits a bundle into its files by name.
+fn unpack(path: &std::path::Path) -> BTreeMap<String, Vec<u8>> {
+    let file = zstd::Decoder::new(std::fs::File::open(path).unwrap()).unwrap();
+    let mut tar = tar::Archive::new(file);
+    tar.entries()
+        .unwrap()
+        .map(|entry| {
+            let mut entry = entry.unwrap();
+            let name = entry.path().unwrap().to_string_lossy().into_owned();
+            let mut data = Vec::new();
+            entry.read_to_end(&mut data).unwrap();
+            (name, data)
+        })
+        .collect()
+}
+
+#[sqlx::test(migrator = "ostrakon_store::MIGRATOR")]
+async fn a_bundle_is_signed_licensed_and_whole(pool: PgPool) {
+    let store = Store::from_pool(pool.clone());
+    let reviewer: Uuid =
+        sqlx::query_scalar("insert into accounts (email, password_hash) values ('a@example.com', 'x') returning id")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    reviewed(&store, &pool, "one.xyz", reviewer).await;
+    store.publish_pending(ostrakon_feed::render).await.unwrap();
+
+    let dir = std::env::temp_dir().join(format!("ostrakon-bundle-{}", Uuid::now_v7()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let signer = FeedSigner::new(&[5; 32]);
+    let written = ostrakon_feed::write_snapshot(&store, &dir, &signer).await.unwrap();
+    let files = unpack(&dir.join(&written.file_name));
+    assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1, "nothing half written stays behind");
+
+    let public: [u8; 32] = data_encoding::BASE64.decode(signer.public_key().as_bytes()).unwrap().try_into().unwrap();
+    let signature = std::str::from_utf8(&files["manifest.sig"]).unwrap();
+    ostrakon_feed::verify_bundle(&public, signature, &files["manifest.json"]).unwrap();
+    assert!(ostrakon_feed::verify_bundle(&public, signature, b"{}").is_err());
+
+    let manifest: Value = serde_json::from_slice(&files["manifest.json"]).unwrap();
+    assert_eq!(
+        (manifest["format"].as_u64(), manifest["seq"].as_i64(), manifest["entries"].as_i64()),
+        (Some(1), Some(1), Some(1))
+    );
+    for name in ["entries.jsonl", "index.ostidx", "LICENSE-DATA", "ATTRIBUTION.md"] {
+        let digest = data_encoding::HEXLOWER.encode(&Sha256::digest(&files[name]));
+        assert_eq!(manifest["files"][name]["sha256"], digest.as_str(), "{name}");
+    }
+    assert!(String::from_utf8_lossy(&files["LICENSE-DATA"]).contains("Attribution 4.0"));
+
+    let index = Index::new(files["index.ostidx"].as_slice()).unwrap();
+    assert_eq!((index.seq(), index.counts()), (1, [1, 0, 0]));
+    assert!(index.get(&domain_key("one.xyz")).is_some());
+    std::fs::remove_dir_all(dir).unwrap();
 }

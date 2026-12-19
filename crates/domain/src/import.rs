@@ -1,4 +1,5 @@
 use crate::label::labelled;
+use crate::lookalike::{BRANDS, fold};
 
 labelled! {
     /// What an import keeps from an outside list.
@@ -9,9 +10,6 @@ labelled! {
     }
 }
 
-/// Words a Discord or Steam lookalike carries in its registrable name, after common letter swaps.
-const BRANDS: [&str; 5] = ["discord", "steam", "nitro", "dlscord", "stearn"];
-
 impl ImportFilter {
     /// Whether an import keeps this registrable domain.
     #[must_use]
@@ -19,20 +17,8 @@ impl ImportFilter {
         match self {
             Self::All => true,
             Self::DiscordSteam => {
-                let name = registrable.split('.').next().unwrap_or_default();
-                let folded: String = name
-                    .chars()
-                    .filter(|c| *c != '-')
-                    .map(|c| match c {
-                        '0' => 'o',
-                        '1' | '!' => 'i',
-                        '3' => 'e',
-                        '4' | '@' => 'a',
-                        '5' => 's',
-                        c => c,
-                    })
-                    .collect();
-                BRANDS.iter().any(|brand| folded.contains(brand))
+                let name = fold(registrable.split('.').next().unwrap_or_default());
+                BRANDS.iter().filter(|brand| **brand != "keroku").any(|brand| name.contains(&fold(brand)))
             }
         }
     }

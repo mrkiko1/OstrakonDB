@@ -2,6 +2,8 @@
 
 mod common;
 
+use axum::body::Body;
+use axum::http::Request;
 use axum::http::{StatusCode, header};
 use common::{api_key, call, get, json, send, signed_in, state};
 use ostrakon_domain::{Category, Domain, Subject};
@@ -30,16 +32,28 @@ async fn candidates_never_leave_and_listings_cover_subdomains(pool: PgPool) {
         .await
         .unwrap()
         .id;
+    s.refresh_index().await.unwrap();
     let reply = call(&router, get("/v1/domains/login.scam.xyz", Some(&key))).await;
     assert_eq!((reply.status, &reply.body["entry"]), (StatusCode::OK, &serde_json::Value::Null));
-    let search = call(&router, get("/site/search?q=scam.xyz", None)).await;
+    let search = call(&router, send(json("POST", "/site/search"), &body!({ "q": "scam.xyz" }))).await;
     assert_eq!(search.body["entry"], serde_json::Value::Null, "the site search hides candidates too");
 
     sqlx::query("update entries set status = 'confirmed' where id = $1").bind(id).execute(&pool).await.unwrap();
+    s.refresh_index().await.unwrap();
     let reply = call(&router, get("/v1/domains/login.scam.xyz", Some(&key))).await;
     assert_eq!(reply.body["entry"]["value"], "scam.xyz");
     assert_eq!(reply.body["entry"]["tier"], "confirmed");
     assert_eq!(reply.headers["ostrakon-remaining-month"], "299998");
+
+    // an app sends no Origin: the check for cookie routes must not reach the keyed API
+    let request = Request::post("/v1/urls/lookup")
+        .header(header::AUTHORIZATION, format!("Bearer {key}"))
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(body!({ "url": "https://www.scam.xyz/gift" }).to_string()))
+        .unwrap();
+    let reply = call(&router, request).await;
+    assert_eq!(reply.status, StatusCode::OK, "{:?}", reply.body);
+    assert_eq!(reply.body["entry"]["value"], "scam.xyz", "a listed domain covers its links");
 }
 
 #[sqlx::test(migrator = "ostrakon_store::MIGRATOR")]

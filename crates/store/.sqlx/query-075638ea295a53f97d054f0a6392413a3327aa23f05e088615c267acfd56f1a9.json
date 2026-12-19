@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "select e.status as \"status: Status\", e.kind as \"kind: EntryKind\",\n                exists (select 1 from claims c where c.entry_id = e.id and c.account_id = $2 and c.until > now())\n                    as \"held!\",\n                exists (select 1 from decisions d where d.entry_id = e.id and d.actor_id = $2) as \"mine!\"\n            from entries e where e.id = $1 for update of e",
+  "query": "select e.status as \"status: Status\", e.kind as \"kind: EntryKind\",\n                exists (select 1 from claims c where c.entry_id = e.id and c.account_id = $2 and c.until > now())\n                    as \"held!\",\n                exists (select 1 from decisions d where d.entry_id = e.id and d.actor_id = $2\n                    and d.created_at > coalesce(e.reopened_at, '-infinity')) as \"mine!\",\n                exists (select 1 from evidence ev where ev.entry_id = e.id and ev.appeal_id is null) as \"copy!\",\n                exists (select 1 from changes c where c.entry_id = e.id) as \"announced!\",\n                e.value\n            from entries e where e.id = $1 for update of e",
   "describe": {
     "columns": [
       {
@@ -61,6 +61,29 @@
         "name": "mine!",
         "type_info": "Bool",
         "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "copy!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "announced!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "value",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "value"
+          }
+        }
       }
     ],
     "parameters": {
@@ -73,8 +96,11 @@
       false,
       false,
       null,
-      null
+      null,
+      null,
+      null,
+      true
     ]
   },
-  "hash": "9b55d72c67c2c226e0381fbe2edcb72a3425e9f3869e470ce49b47b395a79b1e"
+  "hash": "075638ea295a53f97d054f0a6392413a3327aa23f05e088615c267acfd56f1a9"
 }

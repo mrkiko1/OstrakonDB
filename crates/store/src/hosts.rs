@@ -81,9 +81,12 @@ impl Store {
                 sqlx::query!("delete from shared_hosts where host = $1", host).execute(&mut *tx).await?
             }
         };
+        if done.rows_affected() != 1 {
+            return Ok(false);
+        }
         let action = if list == HostList::Never { "never_list.remove" } else { "shared_hosts.remove" };
         append(&mut tx, Some(by), action, Some(host), json!({})).await?;
         tx.commit().await?;
-        Ok(done.rows_affected() == 1)
+        Ok(true)
     }
 }

@@ -27,7 +27,7 @@ impl Domain {
         if s.parse::<IpAddr>().is_ok() || s.starts_with('[') {
             return Err(ParseError::IpAddress);
         }
-        let ascii = idna::domain_to_ascii_cow(s.as_bytes(), AsciiDenyList::STD3)
+        let ascii = idna::domain_to_ascii_cow(s.as_bytes(), AsciiDenyList::URL)
             .map_err(|_| ParseError::InvalidDomain)?
             .into_owned();
         if ascii.len() > MAX_DOMAIN {
@@ -40,6 +40,10 @@ impl Domain {
             Some(d) if d.suffix().is_known() => ascii.len() - d.as_bytes().len(),
             _ => return Err(ParseError::NoRegistrableDomain),
         };
+        // a registered name never has an underscore; a host under it may
+        if ascii[registrable..].contains('_') {
+            return Err(ParseError::InvalidDomain);
+        }
         Ok(Self { ascii, registrable })
     }
 
@@ -68,12 +72,12 @@ impl Domain {
     }
 }
 
-/// Letters, digits and hyphens, not at either end. Punycode labels pass as ASCII.
+/// Letters, digits, underscores and hyphens, no hyphen at either end. Punycode labels pass as ASCII.
 fn valid_label(label: &str) -> bool {
     (1..=MAX_LABEL).contains(&label.len())
         && !label.starts_with('-')
         && !label.ends_with('-')
-        && label.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        && label.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b'_')
 }
 
 impl fmt::Display for Domain {

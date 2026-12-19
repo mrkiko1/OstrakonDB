@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "insert into appeals (entry_id, account_id, secret_hash, proof, dns_token, reason)\n            select $1, $2, $3, $4, $5, $6 from entries where id = $1 and status = any($7)\n            returning id",
+  "query": "select id from entries where id = $1 and status = any($2) for update",
   "describe": {
     "columns": [
       {
@@ -9,7 +9,7 @@
         "type_info": "Uuid",
         "origin": {
           "Table": {
-            "table": "appeals",
+            "table": "entries",
             "name": "id"
           }
         }
@@ -18,21 +18,6 @@
     "parameters": {
       "Left": [
         "Uuid",
-        "Uuid",
-        "Bytea",
-        {
-          "Custom": {
-            "name": "appeal_proof",
-            "kind": {
-              "Enum": [
-                "dns",
-                "none"
-              ]
-            }
-          }
-        },
-        "Text",
-        "Text",
         {
           "Custom": {
             "name": "entry_status[]",
@@ -61,5 +46,5 @@
       false
     ]
   },
-  "hash": "3ee008d248d20c4f530fe801de92969c36159eb0ea21252e38fa74a8401cea8b"
+  "hash": "53b13efda2256e89ea99f9875eab290a4310910e6d9708999a6f795635fcfdb6"
 }

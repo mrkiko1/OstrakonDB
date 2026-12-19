@@ -5,7 +5,6 @@ use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use ostrakon_web::{ApiError, Body, Problem};
 use serde::{Deserialize, Serialize};
-use serde_json::json;
 use time::OffsetDateTime;
 use uuid::Uuid;
 
@@ -56,7 +55,5 @@ pub async fn approve(
     if !state.store.set_submit_approval(key, b.approved, s.account_id).await? {
         return Err(ApiError::NotFound("No live key has that id."));
     }
-    let action = if b.approved { "key.approve" } else { "key.unapprove" };
-    state.store.audit(Some(s.account_id), action, Some(&key.to_string()), json!({})).await?;
     Ok(StatusCode::NO_CONTENT)
 }

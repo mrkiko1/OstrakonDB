@@ -682,20 +682,20 @@
       }
     },
     "/site/search": {
-      "get": {
+      "post": {
         "tags": ["search"],
+        "summary": "The query goes in the body, so a searched link stays out of every log on the way.",
         "operationId": "search_search",
-        "parameters": [
-          {
-            "name": "q",
-            "in": "query",
-            "description": "A domain, a link, or a file's SHA-256.",
-            "required": true,
-            "schema": {
-              "type": "string"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Search"
+              }
             }
-          }
-        ],
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -1241,7 +1241,7 @@
     "/v1/urls/lookup": {
       "post": {
         "tags": ["lookup"],
-        "summary": "The link goes in the body, so it stays out of every log on the way.",
+        "summary": "The link goes in the body, so it stays out of every log on the way. A link on a listed domain\nmatches that domain, and a short link that is not listed is followed to where it leads.",
         "operationId": "lookup_url",
         "requestBody": {
           "content": {
@@ -1415,6 +1415,11 @@
             "properties": {
               "dhash": {
                 "type": ["string", "null"]
+              },
+              "max_distance": {
+                "type": ["integer", "null"],
+                "format": "int32",
+                "minimum": 0
               },
               "sha256": {
                 "type": ["string", "null"]
@@ -1636,6 +1641,10 @@
               "$ref": "#/components/schemas/NearOut"
             }
           },
+          "resolved": {
+            "type": ["string", "null"],
+            "description": "Where a short link leads, when that is what was checked."
+          },
           "shown": {
             "type": "string",
             "description": "What was compared, in its normalized form."
@@ -1651,6 +1660,12 @@
           "dhash": {
             "type": ["string", "null"],
             "description": "The image's dHash in hex, for near matches."
+          },
+          "max_distance": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "description": "How many bits a near match may differ in, 0 to 10. 3 when left out.",
+            "minimum": 0
           },
           "sha256": {
             "type": ["string", "null"],
@@ -1756,12 +1771,20 @@
               }
             ]
           },
+          "lookalike_of": {
+            "type": ["string", "null"],
+            "description": "The brand this domain is disguised as with look-alike characters. A hint, listed or not."
+          },
           "near": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/NearOut"
             },
             "description": "For images only: listed images that look alike."
+          },
+          "resolved": {
+            "type": ["string", "null"],
+            "description": "Where a short link leads, when that is what was checked."
           }
         }
       },
@@ -1844,12 +1867,13 @@
       },
       "NearOut": {
         "type": "object",
-        "description": "A listed image within 3 bits of the one looked up. Only ever a reason for staff to look: near\nhashes can be forged.",
+        "description": "A listed image close to the one looked up. Only ever a reason for staff to look: near hashes can\nbe forged.",
         "required": ["entry", "distance"],
         "properties": {
           "distance": {
             "type": "integer",
             "format": "int32",
+            "description": "How many of the 64 bits differ.",
             "minimum": 0
           },
           "entry": {
@@ -1948,6 +1972,16 @@
           }
         }
       },
+      "Search": {
+        "type": "object",
+        "required": ["q"],
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "A domain, a link, or a file's SHA-256."
+          }
+        }
+      },
       "Sighting": {
         "type": "object",
         "required": ["entry_id"],
@@ -1997,15 +2031,18 @@
         "properties": {
           "domains": {
             "type": "integer",
-            "format": "int64"
+            "format": "int32",
+            "minimum": 0
           },
           "images": {
             "type": "integer",
-            "format": "int64"
+            "format": "int32",
+            "minimum": 0
           },
           "urls": {
             "type": "integer",
-            "format": "int64"
+            "format": "int32",
+            "minimum": 0
           }
         }
       },
@@ -2064,6 +2101,11 @@
           "created": {
             "type": "boolean",
             "description": "False when it joined an entry that already existed."
+          },
+          "destination_entry_id": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "description": "For a short link, the entry also filed for where it leads."
           },
           "entry_id": {
             "type": "string",

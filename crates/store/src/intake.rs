@@ -59,11 +59,16 @@ impl Store {
     /// A revoked or expired entry seen again goes back to the queue; a rejected one stays rejected.
     pub async fn submit(&self, s: Submission<'_>) -> Result<Submitted, IntakeError> {
         let mut tx = self.pool.begin().await?;
-        check_hosts(&mut tx, s.subject).await?;
-        if matches!(s.subject, Subject::Image(_)) && !s.category.takes_images() {
+        let shared = check_hosts(&mut tx, s.subject).await?;
+        // on a shared host the query can be the page, so the entry keeps it
+        let subject = match s.subject {
+            Subject::Url(u) if shared => Subject::Url(u.clone().keeping_query()),
+            other => other.clone(),
+        };
+        if matches!(subject, Subject::Image(_)) && !s.category.takes_images() {
             return Err(Refusal::AdultBaitImage.into());
         }
-        let entry = upsert(&mut tx, s.subject, s.category).await?;
+        let entry = upsert(&mut tx, &subject, s.category).await?;
         let mut status = entry.status;
         if !entry.created
             && status == Status::Revoked
@@ -72,9 +77,12 @@ impl Store {
             return Err(Refusal::RecentlyRevoked.into());
         }
         if matches!(status, Status::Revoked | Status::Expired) {
-            sqlx::query!("update entries set status = 'candidate', status_changed_at = now() where id = $1", entry.id)
-                .execute(&mut *tx)
-                .await?;
+            sqlx::query!(
+                "update entries set status = 'candidate', status_changed_at = now(), reopened_at = now() where id = $1",
+                entry.id
+            )
+            .execute(&mut *tx)
+            .await?;
             status = Status::Candidate;
         }
         let (key, import) = match s.source {
@@ -101,7 +109,7 @@ impl Store {
     pub async fn refusal_for(&self, subject: &Subject) -> Result<Option<Refusal>, sqlx::Error> {
         let mut conn = self.pool.acquire().await?;
         match check_hosts(&mut conn, subject).await {
-            Ok(()) => Ok(None),
+            Ok(_) => Ok(None),
             Err(IntakeError::Refused(r)) => Ok(Some(r)),
             Err(IntakeError::Database(e)) => Err(e),
         }
@@ -109,12 +117,12 @@ impl Store {
 }
 
 /// A domain is refused on or under a never-list domain or a shared host. A link is refused on or
-/// under a never-list domain unless its host is a shared host.
-pub(crate) async fn check_hosts(conn: &mut PgConnection, subject: &Subject) -> Result<(), IntakeError> {
+/// under a never-list domain unless its host is a shared host. Says whether the host is shared.
+pub(crate) async fn check_hosts(conn: &mut PgConnection, subject: &Subject) -> Result<bool, IntakeError> {
     let host: &Domain = match subject {
         Subject::Domain(d) => d,
         Subject::Url(u) => u.host(),
-        Subject::Image(_) => return Ok(()),
+        Subject::Image(_) => return Ok(false),
     };
     let keys: Vec<&str> = host.lookup_keys().collect();
     let row = sqlx::query!(
@@ -127,7 +135,7 @@ pub(crate) async fn check_hosts(conn: &mut PgConnection, subject: &Subject) -> R
     match (subject, row.never, row.shared) {
         (Subject::Domain(_), _, true) => Err(Refusal::SharedHost.into()),
         (Subject::Domain(_) | Subject::Url(_), true, false) => Err(Refusal::NeverListed.into()),
-        _ => Ok(()),
+        _ => Ok(row.shared),
     }
 }
 

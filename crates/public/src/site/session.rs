@@ -12,7 +12,7 @@ use ostrakon_web::{ApiError, Body, ClientIp, Problem, SameSite, clear_cookie, se
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use super::{blocking, per_ip};
+use super::{blocking, per_ip, per_password};
 use crate::PublicState;
 use crate::session::{COOKIE, Session};
 
@@ -70,7 +70,7 @@ pub async fn register(
     let address = email(&b.email)?;
     check_password(&b.password).map_err(|e| ApiError::BadRequest(e.to_string()))?;
     let password = b.password;
-    let hash = blocking(move || hash_password(&password)).await?.map_err(ApiError::internal)?;
+    let hash = blocking(&state, move || hash_password(&password)).await?.map_err(ApiError::internal)?;
     let account = state
         .store
         .create_account(&address, &hash)
@@ -90,14 +90,10 @@ pub async fn login(
 ) -> Result<(CookieJar, StatusCode), ApiError> {
     per_ip(&state, ip)?;
     let address = email(&b.email)?;
-    let now = time::OffsetDateTime::now_utc().unix_timestamp();
-    state.limits.per_email.check(address.as_str().to_owned(), now).map_err(|retry_after| ApiError::Limited {
-        retry_after,
-        detail: "Too many tries for this account. Wait a minute, or reset your password.".into(),
-    })?;
+    per_password(&state, address.as_str().to_owned())?;
     let credentials = state.store.credentials(&address).await?;
     let (password, hash) = (b.password, credentials.as_ref().map(|c| c.password_hash.clone()));
-    let ok = blocking(move || verify_password(&password, hash.as_deref())).await?;
+    let ok = blocking(&state, move || verify_password(&password, hash.as_deref())).await?;
     match credentials {
         Some(c) if ok => Ok((start_session(&state, jar, c.id).await?, StatusCode::NO_CONTENT)),
         _ => Err(ApiError::Unauthorized("That email and password don't match.")),
@@ -173,7 +169,7 @@ pub async fn reset(
         .await?
         .ok_or(ApiError::Gone("This link was used or has expired. Ask for a new one."))?;
     let password = b.password;
-    let hash = blocking(move || hash_password(&password)).await?.map_err(ApiError::internal)?;
+    let hash = blocking(&state, move || hash_password(&password)).await?.map_err(ApiError::internal)?;
     state.store.set_password(account, &hash, None).await?;
     // whoever reset it read the mail, so the address is confirmed too
     state.store.confirm_email(account).await?;
@@ -189,6 +185,11 @@ pub(crate) async fn start_session(state: &PublicState, jar: CookieJar, account: 
 /// Mails a confirmation or reset link. A failure is logged and the account holder can ask again;
 /// the request itself still succeeds, so nobody learns more from a failure than from a success.
 async fn send_link(state: &PublicState, account: Uuid, to: &str, purpose: EmailPurpose) {
+    let now = time::OffsetDateTime::now_utc().unix_timestamp();
+    if state.limits.mail.check(format!("{account}-{purpose}"), now).is_err() {
+        tracing::warn!(?purpose, "link mail skipped: too many for one account");
+        return;
+    }
     let sent = async {
         let secret = Secret::new().map_err(ApiError::internal)?;
         state.store.create_email_token(account, purpose, &secret.hash()).await?;

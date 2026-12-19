@@ -7,8 +7,7 @@ use std::process::ExitCode;
 
 use ostrakon_domain::{Email, StaffRole};
 
-const USAGE: &str =
-    "usage: ostrakon public | staff | worker | migrate | staff-add <email> <reviewer|admin> | openapi <public|staff>";
+const USAGE: &str = "usage: ostrakon public | staff | worker | migrate | staff-add <email> <reviewer|admin> | totp-reset <email> | openapi <public|staff>";
 
 #[tokio::main]
 async fn main() -> ExitCode {

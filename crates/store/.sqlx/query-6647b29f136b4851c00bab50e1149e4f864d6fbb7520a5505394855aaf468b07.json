@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "select s.id, s.account_id, a.email, s.second_factor_at is not null as \"second_factor!\",\n                st.role as \"role?: StaffRole\", s.last_seen_at\n            from sessions s join accounts a on a.id = s.account_id left join staff st on st.account_id = s.account_id\n            where s.secret_hash = $1 and s.scope = $2 and s.last_seen_at > $3",
+  "query": "select s.id, s.account_id, a.email, s.second_factor_at is not null as \"second_factor!\",\n                st.role as \"role?: StaffRole\", s.last_seen_at\n            from sessions s join accounts a on a.id = s.account_id left join staff st on st.account_id = s.account_id\n            where s.secret_hash = $1 and s.scope = $2 and s.last_seen_at > $3 and s.created_at > $4",
   "describe": {
     "columns": [
       {
@@ -89,6 +89,7 @@
             }
           }
         },
+        "Timestamptz",
         "Timestamptz"
       ]
     },
@@ -101,5 +102,5 @@
       false
     ]
   },
-  "hash": "043e45e35f1d84d339cecf65cd3aa9633f37467648adfdf9dbeb0031d6132d35"
+  "hash": "6647b29f136b4851c00bab50e1149e4f864d6fbb7520a5505394855aaf468b07"
 }

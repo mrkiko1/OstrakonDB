@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update import_sources set last_run_at = now(), last_ok_at = now() where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fca2fa540308ba9e9fb86d2e27c28f01bd0c4d1d76d0bc1fa31f873f8ddbabf2"
+}

@@ -3,15 +3,28 @@
 
 use std::io::Cursor;
 
+use axum::body::Bytes;
+
 use image::codecs::jpeg::JpegEncoder;
 use image::{DynamicImage, RgbImage};
 use ostrakon_hashing::{DHash, ImageError, ImageHashes, Sha256, decode};
+use ostrakon_web::ApiError;
+use tokio::sync::Semaphore;
 
 /// Longest side of a review copy.
 const MAX_SIDE: u32 = 1600;
 const QUALITY: u8 = 85;
 
 pub const MEDIA_TYPE: &str = "image/jpeg";
+
+/// `prepare` off the async threads, a few images at a time.
+pub async fn prepare_bounded(slots: &Semaphore, bytes: Bytes) -> Result<(ImageHashes, Vec<u8>), ApiError> {
+    let _slot = slots.acquire().await.map_err(ApiError::internal)?;
+    tokio::task::spawn_blocking(move || prepare(&bytes))
+        .await
+        .map_err(ApiError::internal)?
+        .map_err(|e| ApiError::BadRequest(e.to_string()))
+}
 
 /// The hashes of the original and its review copy. Blocking work: run it off the async threads.
 pub fn prepare(bytes: &[u8]) -> Result<(ImageHashes, Vec<u8>), ImageError> {

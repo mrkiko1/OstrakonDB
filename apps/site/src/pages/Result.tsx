@@ -16,7 +16,7 @@ export function Result() {
         ? Promise.resolve(null)
         : dhash
           ? must(site.POST("/site/search/image", { body: { sha256: query, dhash } }))
-          : must(site.GET("/site/search", { params: { query: { q: query } } })),
+          : must(site.POST("/site/search", { body: { q: query } })),
     [query, dhash],
   )
   const entry = found.data?.entry
@@ -56,6 +56,7 @@ export function Result() {
             )}
           </div>
           <h1 className="mt-4 text-[clamp(1.5rem,5vw,2.25rem)] leading-tight font-medium [overflow-wrap:anywhere]">{found.data?.shown}</h1>
+          {found.data?.resolved && <p className="mt-2 text-muted [overflow-wrap:anywhere]">{`This short link leads to ${found.data.resolved}.`}</p>}
           <p className="mt-3 max-w-[60ch] text-lg">
             {entry
               ? entry.value && found.data?.shown !== entry.value

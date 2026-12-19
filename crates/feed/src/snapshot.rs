@@ -1,10 +1,12 @@
-use std::io::{BufWriter, Write};
+use std::io::{BufWriter, Read, Write};
 use std::path::Path;
 
+use ostrakon_index::build;
 use ostrakon_store::Store;
 use sha2::{Digest, Sha256};
+use time::OffsetDateTime;
 
-use crate::entry_object;
+use crate::{FeedSigner, bundle, entry_object, record};
 
 /// A snapshot written to disk and recorded.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -16,50 +18,45 @@ pub struct SnapshotFile {
     pub entries: i64,
 }
 
-/// Counts and hashes what passes through, so the file is read only once.
-struct Hashing<W> {
-    inner: W,
-    hash: Sha256,
-    bytes: u64,
-}
+type Error = Box<dyn std::error::Error + Send + Sync>;
 
-impl<W: Write> Write for Hashing<W> {
-    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-        let n = self.inner.write(buf)?;
-        self.hash.update(&buf[..n]);
-        self.bytes += n as u64;
-        Ok(n)
-    }
-
-    fn flush(&mut self) -> std::io::Result<()> {
-        self.inner.flush()
-    }
-}
-
-/// Writes every published entry as JSON Lines, zstd compressed, and records the snapshot. The file
-/// gets its real name only once it is complete. Runs blocking file writes: call it from the worker.
-pub async fn write_snapshot(
-    store: &Store,
-    dir: &Path,
-) -> Result<SnapshotFile, Box<dyn std::error::Error + Send + Sync>> {
+/// Writes a signed bundle of every published entry and records it. The file gets its real name only
+/// once it is complete. Runs blocking file writes: call it from the worker.
+pub async fn write_snapshot(store: &Store, dir: &Path, signer: &FeedSigner) -> Result<SnapshotFile, Error> {
     let token = uuid::Uuid::now_v7().simple().to_string();
+    let lines_path = dir.join(format!("{token}.lines.part"));
     let partial = dir.join(format!("{token}.part"));
-    let file = std::fs::File::create(&partial)?;
-    let hashing = Hashing { inner: BufWriter::new(file), hash: Sha256::new(), bytes: 0 };
-    let mut encoder = zstd::Encoder::new(hashing, 9)?;
+    let file = std::fs::File::options().read(true).write(true).create_new(true).open(&lines_path)?;
+    let mut lines = BufWriter::new(file);
+    let mut records = Vec::new();
     let (seq, entries) = store
         .snapshot(|entry| {
-            serde_json::to_writer(&mut encoder, &entry_object(entry))?;
-            encoder.write_all(b"\n")
+            records.extend(record(entry));
+            serde_json::to_writer(&mut lines, &entry_object(entry))?;
+            lines.write_all(b"\n")
         })
         .await?;
-    let mut hashing = encoder.finish()?;
-    hashing.flush()?;
-    hashing.inner.into_inner().map_err(std::io::IntoInnerError::into_error)?.sync_all()?;
-    let file_name = format!("snapshot-{seq}-{token}.jsonl.zst");
+    let mut lines = lines.into_inner().map_err(std::io::IntoInnerError::into_error)?;
+    let index = build(records, seq.unsigned_abs());
+    let contents =
+        bundle::Contents { seq, entries, created_at: OffsetDateTime::now_utc(), lines: &mut lines, index: &index };
+    bundle::write(&partial, signer, contents)?;
+    std::fs::remove_file(&lines_path)?;
+
+    let (mut hash, mut bytes) = (Sha256::new(), 0i64);
+    let mut written = std::fs::File::open(&partial)?;
+    let mut chunk = vec![0; 1 << 16];
+    loop {
+        let n = written.read(&mut chunk)?;
+        if n == 0 {
+            break;
+        }
+        hash.update(&chunk[..n]);
+        bytes += i64::try_from(n)?;
+    }
+    let file_name = format!("snapshot-{seq}-{token}.tar.zst");
     std::fs::rename(&partial, dir.join(&file_name))?;
-    let sha256: [u8; 32] = hashing.hash.finalize().into();
-    let bytes = i64::try_from(hashing.bytes)?;
+    let sha256: [u8; 32] = hash.finalize().into();
     store.add_snapshot(seq, &file_name, &sha256, bytes, entries).await?;
     Ok(SnapshotFile { seq, file_name, sha256, bytes, entries })
 }

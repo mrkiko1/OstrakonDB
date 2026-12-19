@@ -76,7 +76,8 @@ impl Store {
                 and exists (select 1 from submissions s where s.entry_id = e.id and s.import_source_id is null)
             ) or (
                 e.status = 'confirmed' and e.kind <> 'image'
-                and not exists (select 1 from decisions d where d.entry_id = e.id and d.actor_id = $1)
+                and not exists (select 1 from decisions d where d.entry_id = e.id and d.actor_id = $1
+                    and d.created_at > coalesce(e.reopened_at, '-infinity'))
             )
             order by e.status = 'confirmed', ev.delete_after nulls last, e.first_seen
             limit $2"#,
@@ -87,10 +88,13 @@ impl Store {
         .await
     }
 
-    /// Holds an item for this reviewer for a few minutes. False when another reviewer holds it.
+    /// Holds an item for this reviewer for a few minutes. False when another reviewer holds it, or
+    /// there is nothing to review under that id.
     pub async fn claim(&self, entry: Uuid, me: Uuid) -> Result<bool, sqlx::Error> {
         let held = sqlx::query!(
-            "insert into claims (entry_id, account_id, until) values ($1, $2, now() + make_interval(mins => $3))
+            "insert into claims (entry_id, account_id, until)
+            select id, $2, now() + make_interval(mins => $3) from entries
+            where id = $1 and status in ('candidate', 'confirmed')
             on conflict (entry_id) do update set account_id = excluded.account_id, until = excluded.until
             where claims.until < now() or claims.account_id = excluded.account_id",
             entry,

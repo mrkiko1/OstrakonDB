@@ -34,7 +34,7 @@ export function Entries() {
       <TitleRow title="Entries" />
       <form onSubmit={search} className="flex gap-2 max-sm:flex-col">
         <TextField value={q} onChange={setQ} className="flex-1" aria-label="Search entries">
-          <Input placeholder="The start of a domain or link, or a whole SHA-256" maxLength={2048} />
+          <Input placeholder="Part of a domain or link, or a whole SHA-256" maxLength={2048} />
         </TextField>
         <Button type="submit">Search</Button>
       </form>

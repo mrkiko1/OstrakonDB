@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update import_listings l set last_listed_at = now() from import_sources s\n            where l.source_id = s.id and s.id = $1 and l.last_listed_at > s.last_ok_at - interval '1 hour'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "711f2b004f8e588f1e3efe977fc2d1e2d43e76e3309b584d0a8bec97969b2ce5"
+}

@@ -39,6 +39,17 @@ impl SessionScope {
     }
 }
 
+impl SessionScope {
+    /// How long a session lasts at most, however much it is used.
+    #[must_use]
+    pub const fn lifetime(self) -> Duration {
+        match self {
+            Self::Site => Duration::days(90),
+            Self::Staff => Duration::hours(24),
+        }
+    }
+}
+
 impl EmailPurpose {
     /// How long a mailed link works.
     #[must_use]

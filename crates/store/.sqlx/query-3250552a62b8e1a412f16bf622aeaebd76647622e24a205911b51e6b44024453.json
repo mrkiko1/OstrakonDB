@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update entries set status = 'candidate', status_changed_at = now(), reopened_at = now() where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3250552a62b8e1a412f16bf622aeaebd76647622e24a205911b51e6b44024453"
+}

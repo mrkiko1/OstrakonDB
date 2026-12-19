@@ -3,6 +3,7 @@ use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::Store;
+use crate::audit::append;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Account {
@@ -82,6 +83,10 @@ impl Store {
         sqlx::query!("delete from sessions where account_id = $1 and id is distinct from $2", account, keep)
             .execute(&mut *tx)
             .await?;
+        // a reset link mailed before the change must not undo it
+        sqlx::query!("delete from email_tokens where account_id = $1 and purpose = 'reset'", account)
+            .execute(&mut *tx)
+            .await?;
         tx.commit().await
     }
 
@@ -99,8 +104,8 @@ impl Store {
     pub async fn delete_account(&self, account: Uuid) -> Result<(), DeleteError> {
         let mut tx = self.pool.begin().await?;
         let paying = sqlx::query_scalar!(
-            r#"select exists (select 1 from subscriptions where account_id = $1 and status in ('active', 'trialing', 'past_due'))
-                as "paying!""#,
+            r#"select exists (select 1 from subscriptions where account_id = $1
+                and status in ('active', 'trialing', 'past_due') and not cancel_at_period_end) as "paying!""#,
             account
         )
         .fetch_one(&mut *tx)
@@ -141,6 +146,7 @@ impl Store {
 
     /// Makes an account staff, or changes its role. False when no account has that address.
     pub async fn set_staff(&self, email: &Email, role: StaffRole, by: Option<Uuid>) -> Result<bool, sqlx::Error> {
+        let mut tx = self.pool.begin().await?;
         let done = sqlx::query!(
             "insert into staff (account_id, role, added_by) select id, $2, $3 from accounts where email = $1
             on conflict (account_id) do update set role = excluded.role",
@@ -148,8 +154,13 @@ impl Store {
             role as StaffRole,
             by
         )
-        .execute(&self.pool)
+        .execute(&mut *tx)
         .await?;
-        Ok(done.rows_affected() == 1)
+        if done.rows_affected() != 1 {
+            return Ok(false);
+        }
+        append(&mut tx, by, "staff.add", Some(email.as_str()), serde_json::json!({ "role": role })).await?;
+        tx.commit().await?;
+        Ok(true)
     }
 }

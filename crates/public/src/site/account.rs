@@ -12,7 +12,7 @@ use ostrakon_web::{ApiError, Body, Problem, clear_cookie};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 
-use super::blocking;
+use super::{blocking, per_password};
 use crate::PublicState;
 use crate::session::{COOKIE, Session};
 
@@ -80,13 +80,14 @@ pub async fn change_password(
     Body(b): Body<PasswordChange>,
 ) -> Result<StatusCode, ApiError> {
     check_password(&b.new).map_err(|e| ApiError::BadRequest(e.to_string()))?;
+    per_password(&state, s.account_id.to_string())?;
     let hash = state.store.password_hash(s.account_id).await?;
     let current = b.current;
-    if !blocking(move || verify_password(&current, hash.as_deref())).await? {
+    if !blocking(&state, move || verify_password(&current, hash.as_deref())).await? {
         return Err(ApiError::Forbidden("Your current password is not right."));
     }
     let new = b.new;
-    let hash = blocking(move || hash_password(&new)).await?.map_err(ApiError::internal)?;
+    let hash = blocking(&state, move || hash_password(&new)).await?.map_err(ApiError::internal)?;
     state.store.set_password(s.account_id, &hash, Some(s.session_id)).await?;
     Ok(StatusCode::NO_CONTENT)
 }
@@ -99,14 +100,16 @@ pub async fn delete(
     jar: CookieJar,
     Body(b): Body<Confirmation>,
 ) -> Result<(CookieJar, StatusCode), ApiError> {
+    per_password(&state, s.account_id.to_string())?;
     let hash = state.store.password_hash(s.account_id).await?;
     let password = b.password;
-    if !blocking(move || verify_password(&password, hash.as_deref())).await? {
+    if !blocking(&state, move || verify_password(&password, hash.as_deref())).await? {
         return Err(ApiError::Forbidden("That password is not right."));
     }
     state.store.delete_account(s.account_id).await.map_err(|e| match e {
         DeleteError::Subscribed => ApiError::Conflict(e.to_string()),
         DeleteError::Database(e) => e.into(),
     })?;
+    state.limits.keys.invalidate_all();
     Ok((jar.add(clear_cookie(COOKIE)), StatusCode::NO_CONTENT))
 }

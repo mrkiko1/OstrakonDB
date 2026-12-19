@@ -446,6 +446,8 @@ export interface components {
       hours_left?: number | null
       /** Format: uuid */
       id: string
+      /** @description The brand the domain is disguised as with look-alike characters. */
+      lookalike_of?: string | null
       /** @description The link has something that looks like a Discord ID or a token in it. */
       needs_care: boolean
       qr_target?: string | null
@@ -684,7 +686,7 @@ export interface operations {
   entries_find: {
     parameters: {
       query: {
-        /** @description The start of a domain or link, or a whole SHA-256. */
+        /** @description Part of a domain or link, or a whole SHA-256. */
         q: string
       }
       header?: never

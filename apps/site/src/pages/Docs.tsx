@@ -23,11 +23,23 @@ export function Docs() {
         <Facts
           rows={[
             ["GET /v1/domains/{domain}", "One domain. Unicode names work and are compared in punycode."],
-            ["POST /v1/urls/lookup", 'A link, as {"url": "https://..."} in the body so it stays out of logs. Query, fragment and scheme are ignored.'],
-            ["POST /v1/images/lookup", '{"sha256": "...", "dhash": "..."}: an exact match by file hash, and near matches within 3 bits of the dHash.'],
-            ["POST /v1/lookup", "A batch of mixed items, each with a type of domain, url or image. Every item gets an answer or an error, in order."],
+            [
+              "POST /v1/urls/lookup",
+              'A link, as {"url": "https://..."} in the body so it stays out of logs. A listed domain covers its links. Short links are followed, and resolved says where they lead.',
+            ],
+            [
+              "POST /v1/images/lookup",
+              '{"sha256": "...", "dhash": "...", "max_distance": 3}: an exact match by file hash, and near matches within max_distance bits of the dHash, 3 unless you send 0 to 10.',
+            ],
+            [
+              "POST /v1/lookup",
+              "A batch of mixed items, each with a type of domain, url or image. Every item gets an answer or an error, in order. Short links are not followed in a batch.",
+            ],
           ]}
         />
+        <p>
+          <code>lookalike_of</code> names a brand when a domain is spelled with look-alike characters, listed or not. Treat it as a hint.
+        </p>
         <p>A near match only means an image looks like a listed one. Alert your staff and leave it up: near hashes can be forged.</p>
 
         <H2 id="limits">Limits</H2>
@@ -43,11 +55,14 @@ export function Docs() {
         </p>
 
         <H2 id="feed">Feed</H2>
-        <p>To keep your own copy: load a snapshot once, then ask for the changes after its number.</p>
+        <p>To keep your own copy: load a snapshot once, then ask for the changes after its number. Asking from 0 replays everything.</p>
         <Facts
           rows={[
             ["GET /v1/feed/manifest", "The latest number and the current snapshots, newest first, each with its SHA-256."],
-            ["GET /v1/feed/snapshots/{id}", "Every published entry, as zstd compressed JSON Lines."],
+            [
+              "GET /v1/feed/snapshots/{id}",
+              "A signed bundle of every published entry: a zstd compressed tar with JSON Lines, a compiled index, the licence and the attribution.",
+            ],
             [
               "GET /v1/feed/changes?after=N",
               "Up to 1,000 numbered lines after N. Ask again while more is true. 410 means you are behind the oldest snapshot: reload one.",

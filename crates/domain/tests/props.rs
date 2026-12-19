@@ -26,7 +26,10 @@ proptest! {
     fn url_is_idempotent(host in HOSTISH, path in PATHISH, https in any::<bool>()) {
         let scheme = if https { "https" } else { "http" };
         if let Ok(u) = Url::parse(&format!("{scheme}://{host}{path}?q=1#f")) {
-            prop_assert_eq!(Url::parse(&format!("https://{u}")).unwrap(), u.clone());
+            let kept = u.clone().keeping_query();
+            prop_assert_eq!(Url::parse(&format!("https://{kept}")).unwrap().keeping_query(), kept.clone());
+            let bare = Url::parse(&format!("https://{u}")).unwrap();
+            prop_assert_eq!(bare.as_str(), u.as_str());
             prop_assert!(u.as_str().starts_with(u.host().as_str()));
         }
     }

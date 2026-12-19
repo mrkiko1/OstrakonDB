@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Regenerates the test images and vectors.json with Keroku's Go DHash. Keroku is only read: main.go
 # is compiled into Keroku's module through -overlay. Needs Go, cwebp and ImageMagick.
-# Usage: generate.sh [path to Keroku's bot module, default ~/Desktop/Keroku/bot]
+# Usage: generate.sh <path to Keroku's bot module>
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-keroku="$(cd "${1:-$HOME/Desktop/Keroku/bot}" && pwd)"
+keroku="$(cd "${1:?usage: generate.sh <path to the Keroku bot module>}" && pwd)"
 images="$here/images"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT

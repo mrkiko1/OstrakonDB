@@ -379,9 +379,10 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    get: operations["search_search"]
+    get?: never
     put?: never
-    post?: never
+    /** The query goes in the body, so a searched link stays out of every log on the way. */
+    post: operations["search_search"]
     delete?: never
     options?: never
     head?: never
@@ -648,7 +649,10 @@ export interface paths {
     }
     get?: never
     put?: never
-    /** The link goes in the body, so it stays out of every log on the way. */
+    /**
+     * The link goes in the body, so it stays out of every log on the way. A link on a listed domain
+     *     matches that domain, and a short link that is not listed is followed to where it leads.
+     */
     post: operations["lookup_url"]
     delete?: never
     options?: never
@@ -704,6 +708,8 @@ export interface components {
         }
       | {
           dhash?: string | null
+          /** Format: int32 */
+          max_distance?: number | null
           sha256?: string | null
           /** @enum {string} */
           type: "image"
@@ -788,6 +794,8 @@ export interface components {
     Found: {
       entry?: components["schemas"]["EntryOut"] | null
       near: components["schemas"]["NearOut"][]
+      /** @description Where a short link leads, when that is what was checked. */
+      resolved?: string | null
       /** @description What was compared, in its normalized form. */
       shown: string
       type: components["schemas"]["EntryKind"]
@@ -795,6 +803,11 @@ export interface components {
     ImageQuery: {
       /** @description The image's dHash in hex, for near matches. */
       dhash?: string | null
+      /**
+       * Format: int32
+       * @description How many bits a near match may differ in, 0 to 10. 3 when left out.
+       */
+      max_distance?: number | null
       /** @description The file's SHA-256 in hex. */
       sha256?: string | null
     }
@@ -839,8 +852,12 @@ export interface components {
     /** @description The answer to one lookup. */
     Lookup: {
       entry?: components["schemas"]["EntryOut"] | null
+      /** @description The brand this domain is disguised as with look-alike characters. A hint, listed or not. */
+      lookalike_of?: string | null
       /** @description For images only: listed images that look alike. */
       near?: components["schemas"]["NearOut"][]
+      /** @description Where a short link leads, when that is what was checked. */
+      resolved?: string | null
     }
     MadeKey: {
       /** Format: uuid */
@@ -870,11 +887,14 @@ export interface components {
       subscription?: components["schemas"]["SubscriptionOut"] | null
     }
     /**
-     * @description A listed image within 3 bits of the one looked up. Only ever a reason for staff to look: near
-     *     hashes can be forged.
+     * @description A listed image close to the one looked up. Only ever a reason for staff to look: near hashes can
+     *     be forged.
      */
     NearOut: {
-      /** Format: int32 */
+      /**
+       * Format: int32
+       * @description How many of the 64 bits differ.
+       */
       distance: number
       entry: components["schemas"]["EntryOut"]
     }
@@ -911,6 +931,10 @@ export interface components {
       status: number
       title: string
     }
+    Search: {
+      /** @description A domain, a link, or a file's SHA-256. */
+      q: string
+    }
     Sighting: {
       /** Format: uuid */
       entry_id: string
@@ -933,11 +957,11 @@ export interface components {
       url: string
     }
     Stats: {
-      /** Format: int64 */
+      /** Format: int32 */
       domains: number
-      /** Format: int64 */
+      /** Format: int32 */
       images: number
-      /** Format: int64 */
+      /** Format: int32 */
       urls: number
     }
     /** @enum {string} */
@@ -960,6 +984,11 @@ export interface components {
     Submitted: {
       /** @description False when it joined an entry that already existed. */
       created: boolean
+      /**
+       * Format: uuid
+       * @description For a short link, the entry also filed for where it leads.
+       */
+      destination_entry_id?: string | null
       /** Format: uuid */
       entry_id: string
       status: components["schemas"]["Status"]
@@ -1034,6 +1063,7 @@ export type NewSubmission = components["schemas"]["NewSubmission"]
 export type PasswordChange = components["schemas"]["PasswordChange"]
 export type Plan = components["schemas"]["Plan"]
 export type Problem = components["schemas"]["Problem"]
+export type Search = components["schemas"]["Search"]
 export type Sighting = components["schemas"]["Sighting"]
 export type SnapshotOut = components["schemas"]["SnapshotOut"]
 export type Stats = components["schemas"]["Stats"]
@@ -1714,15 +1744,16 @@ export interface operations {
   }
   search_search: {
     parameters: {
-      query: {
-        /** @description A domain, a link, or a file's SHA-256. */
-        q: string
-      }
+      query?: never
       header?: never
       path?: never
       cookie?: never
     }
-    requestBody?: never
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["Search"]
+      }
+    }
     responses: {
       200: {
         headers: {

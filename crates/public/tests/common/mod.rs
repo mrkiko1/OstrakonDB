@@ -8,9 +8,11 @@ use axum::body::Body;
 use axum::extract::ConnectInfo;
 use axum::http::{HeaderMap, Request, StatusCode, header};
 use ostrakon_feed::FeedSigner;
+use ostrakon_index::Matcher;
 use ostrakon_mail::Mailer;
 use ostrakon_polar::{Polar, PolarConfig};
 use ostrakon_public::{Limits, PublicConfig, PublicState};
+use ostrakon_resolve::Resolver;
 use ostrakon_store::Store;
 use ostrakon_vault::{EvidenceDir, Vault};
 use serde_json::Value;
@@ -36,6 +38,8 @@ pub fn state(pool: PgPool, with_polar: bool) -> PublicState {
     });
     PublicState {
         store: Store::from_pool(pool),
+        index: Arc::new(Matcher::create(dir.join("live.ostidx"), &ostrakon_index::build(Vec::new(), 0)).unwrap()),
+        resolver: Arc::new(Resolver::new().unwrap()),
         evidence: EvidenceDir::new(dir.clone(), Arc::new(Vault::new(&[3; 32]))),
         signer: Arc::new(FeedSigner::new(&FEED_SEED)),
         mailer: Mailer::Folder(dir.join("mail")),

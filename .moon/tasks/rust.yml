@@ -4,7 +4,7 @@ inheritedBy:
   language: "rust"
 fileGroups:
   # a crate's build reads its path dependencies, so any crate change reruns every crate's tasks
-  rust: ["/crates/**/*", "/Cargo.toml", "/Cargo.lock", "/rust-toolchain.toml", "/rustfmt.toml", "/.cargo/config.toml"]
+  rust: ["/crates/**/*", "/Cargo.toml", "/Cargo.lock", "/rust-toolchain.toml", "/LICENSE-DATA", "/ATTRIBUTION.md", "/rustfmt.toml", "/.cargo/config.toml"]
 tasks:
   lint:
     command: "cargo clippy --locked -p ostrakon-$project --all-targets --all-features -- -D warnings"

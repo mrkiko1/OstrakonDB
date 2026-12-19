@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "select id, kind as \"kind: EntryKind\", value, sha256, dhash, category as \"category: Category\",\n                status as \"status: Status\", first_seen, last_seen\n            from entries\n            where kind = $1 and value = any($2) and status = any($3)\n            order by length(value) desc\n            limit 1",
+  "query": "select e.id, e.kind as \"kind: EntryKind\", e.value, e.sha256, e.dhash,\n                e.category as \"category: Category\", e.status as \"status: Status\", e.first_seen,\n                ev.delete_after as \"delete_after?\", ev.text_read as \"text_read?\", ev.qr_target as \"qr_target?\",\n                coalesce(sub.sent_by, 'a deleted key') as \"sent_by!\",\n                exists (select 1 from claims c where c.entry_id = e.id and c.until > now() and c.account_id <> $1)\n                    as \"held!\"\n            from entries e\n            left join evidence ev on ev.entry_id = e.id and ev.appeal_id is null\n            left join lateral (\n                select coalesce(k.name, 'Imported from ' || i.name) as sent_by\n                from submissions s\n                left join api_keys k on k.id = s.api_key_id\n                left join import_sources i on i.id = s.import_source_id\n                where s.entry_id = e.id\n                order by (s.import_source_id is null) desc, s.created_at desc\n                limit 1\n            ) sub on true\n            where (\n                e.status = 'candidate'\n                and (e.kind <> 'image' or ev.id is not null)\n                and exists (select 1 from submissions s where s.entry_id = e.id and s.import_source_id is null)\n            ) or (\n                e.status = 'confirmed' and e.kind <> 'image'\n                and not exists (select 1 from decisions d where d.entry_id = e.id and d.actor_id = $1\n                    and d.created_at > coalesce(e.reopened_at, '-infinity'))\n            )\n            order by e.status = 'confirmed', ev.delete_after nulls last, e.first_seen\n            limit $2",
   "describe": {
     "columns": [
       {
@@ -136,53 +136,54 @@
       },
       {
         "ordinal": 8,
-        "name": "last_seen",
+        "name": "delete_after?",
         "type_info": "Timestamptz",
         "origin": {
           "Table": {
-            "table": "entries",
-            "name": "last_seen"
+            "table": "evidence",
+            "name": "delete_after"
           }
         }
+      },
+      {
+        "ordinal": 9,
+        "name": "text_read?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "evidence",
+            "name": "text_read"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "qr_target?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "evidence",
+            "name": "qr_target"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "sent_by!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "held!",
+        "type_info": "Bool",
+        "origin": "Expression"
       }
     ],
     "parameters": {
       "Left": [
-        {
-          "Custom": {
-            "name": "entry_kind",
-            "kind": {
-              "Enum": [
-                "domain",
-                "url",
-                "image"
-              ]
-            }
-          }
-        },
-        "TextArray",
-        {
-          "Custom": {
-            "name": "entry_status[]",
-            "kind": {
-              "Array": {
-                "Custom": {
-                  "name": "entry_status",
-                  "kind": {
-                    "Enum": [
-                      "candidate",
-                      "confirmed",
-                      "verified",
-                      "rejected",
-                      "revoked",
-                      "expired"
-                    ]
-                  }
-                }
-              }
-            }
-          }
-        }
+        "Uuid",
+        "Int8"
       ]
     },
     "nullable": [
@@ -194,8 +195,12 @@
       false,
       false,
       false,
-      false
+      false,
+      true,
+      true,
+      null,
+      null
     ]
   },
-  "hash": "0cd717c2de2d82f6ce004aea25f61fb7a6ae63b4e40657fb9f280c2bec56dfe3"
+  "hash": "a9a8c06950c922ffaa5d9f09219fcc94c363ceeedc2616fad2907d6fa690df26"
 }

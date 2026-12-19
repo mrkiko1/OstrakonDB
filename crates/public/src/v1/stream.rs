@@ -20,6 +20,8 @@ use crate::v1::feed::After;
 
 /// Streams one account may hold open at once.
 const MAX_STREAMS: u32 = 3;
+/// How often an open stream checks its key still works and still has the stream.
+const RECHECK: Duration = Duration::from_secs(30);
 
 /// Releases the account's stream slot when the stream ends.
 struct Slot(Arc<AtomicU32>);
@@ -35,6 +37,8 @@ struct Feed {
     after: i64,
     waiting: VecDeque<(i64, serde_json::Value)>,
     wake: broadcast::Receiver<i64>,
+    key: [u8; 32],
+    recheck: tokio::time::Interval,
     _slot: Slot,
 }
 
@@ -64,6 +68,8 @@ pub async fn stream(
         wake: state.feed.subscribe(),
         after: resume.unwrap_or(q.after).max(0),
         waiting: VecDeque::new(),
+        key: key.1,
+        recheck: tokio::time::interval(RECHECK),
         _slot: Slot(open),
         state,
     };
@@ -87,9 +93,16 @@ pub async fn stream(
             }
             tokio::select! {
                 () = feed.state.shutdown.cancelled() => return None,
+                _ = feed.recheck.tick() => if !still_allowed(&feed).await { return None },
                 woke = feed.wake.recv() => if matches!(woke, Err(broadcast::error::RecvError::Closed)) { return None },
             }
         }
     });
     Ok(Sse::new(events).keep_alive(KeepAlive::new().interval(Duration::from_secs(15))))
+}
+
+/// False once the key is revoked, its account deleted or Partner ended. A database that cannot be
+/// reached ends the stream too: the consumer reconnects and is checked again.
+async fn still_allowed(feed: &Feed) -> bool {
+    matches!(feed.state.store.authenticate_key(&feed.key).await, Ok(Some(key)) if key.plan.limits().stream)
 }

@@ -160,7 +160,7 @@
           {
             "name": "q",
             "in": "query",
-            "description": "The start of a domain or link, or a whole SHA-256.",
+            "description": "Part of a domain or link, or a whole SHA-256.",
             "required": true,
             "schema": {
               "type": "string"
@@ -976,6 +976,10 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "lookalike_of": {
+            "type": ["string", "null"],
+            "description": "The brand the domain is disguised as with look-alike characters."
           },
           "needs_care": {
             "type": "boolean",

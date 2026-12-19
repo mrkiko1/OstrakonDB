@@ -26,6 +26,10 @@ pub async fn purge_evidence(w: &Worker) -> Result<(), JobError> {
 }
 
 pub async fn expire(store: &Store) -> Result<(), JobError> {
+    let renewed = store.announce_renewals().await?;
+    if renewed > 0 {
+        tracing::info!(renewed, "renewals sent to the feed");
+    }
     let expired = store.expire_stale().await?;
     if expired > 0 {
         tracing::info!(expired, "entries expired");

@@ -130,6 +130,7 @@ export function Queue() {
                   ? "Another reviewer confirmed this. A second confirmation makes it verified."
                   : "A domain or link. It is never opened from here."}
               </p>
+              {item.lookalike_of && <p className="text-foreground">{`The name is disguised as ${item.lookalike_of} with look-alike characters.`}</p>}
               {item.needs_care && (
                 <p className="text-foreground">The link holds something that looks like a Discord ID or a token. Check it does not point at a person.</p>
               )}

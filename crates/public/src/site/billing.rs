@@ -53,8 +53,8 @@ pub async fn portal(State(state): State<PublicState>, Session(s): Session) -> Re
     Ok(Json(Link { url: polar.portal(s.account_id).await.map_err(ApiError::internal)? }))
 }
 
-/// Polar's deliveries. The signature is checked before anything is read, each delivery is handled
-/// once, and a failure forgets the delivery so Polar's retry gets another go.
+/// Polar's deliveries. The signature is checked before anything is read, and a delivery is noted
+/// only once handled, so a failure or a crash leaves it for Polar's retry.
 pub async fn webhook(
     State(state): State<PublicState>,
     headers: HeaderMap,
@@ -73,15 +73,13 @@ pub async fn webhook(
         now,
     )
     .map_err(|_| ApiError::Unauthorized("The webhook signature is not valid."))?;
-    if !state.store.first_delivery(id).await? {
+    if state.store.delivered(id).await? {
         return Ok(StatusCode::ACCEPTED);
     }
-    let handled = handle(&state, &body).await;
-    if let Err(e) = &handled {
-        tracing::error!(error = %e, "webhook failed");
-        state.store.forget_delivery(id).await?;
-    }
-    handled.map(|()| StatusCode::ACCEPTED)
+    handle(&state, &body).await.inspect_err(|e| tracing::error!(error = %e, "webhook failed"))?;
+    state.store.mark_delivered(id).await?;
+    state.limits.keys.invalidate_all();
+    Ok(StatusCode::ACCEPTED)
 }
 
 async fn handle(state: &PublicState, body: &[u8]) -> Result<(), ApiError> {

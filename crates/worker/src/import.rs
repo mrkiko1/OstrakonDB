@@ -36,7 +36,10 @@ pub async fn run_imports(
                 tracing::info!(source = %source.id, listed = count.listed, new = count.new, verified = count.verified, refused = count.refused, "import done");
                 done.push((source.id, count));
             }
-            Ok(None) => tracing::info!(source = %source.id, "list unchanged"),
+            Ok(None) => {
+                let renewed = store.renew_listings(&source.id).await?;
+                tracing::info!(source = %source.id, renewed, "list unchanged");
+            }
             Err(e) => {
                 store.record_import(&source.id, Err(&e.to_string())).await?;
                 tracing::error!(source = %source.id, error = %e, "import failed");

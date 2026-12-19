@@ -16,6 +16,8 @@ ostrakon-domain = { path = "crates/domain" }
 ostrakon-feed = { path = "crates/feed" }
 ostrakon-hashing = { path = "crates/hashing" }
 ostrakon-hashing-wasm = { path = "crates/hashing-wasm" }
+ostrakon-index = { path = "crates/index" }
+ostrakon-resolve = { path = "crates/resolve" }
 ostrakon-limiter = { path = "crates/limiter" }
 ostrakon-mail = { path = "crates/mail" }
 ostrakon-polar = { path = "crates/polar" }

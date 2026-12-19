@@ -3,7 +3,7 @@
 use axum::Json;
 use axum::extract::{Path, State};
 use axum::response::Response;
-use ostrakon_domain::{ActorKind, Category, EntryKind, Status, Url, Verdict, defang};
+use ostrakon_domain::{ActorKind, Category, Domain, EntryKind, Status, Url, Verdict, defang, lookalike};
 use ostrakon_store::{Decision, QueueItem, ReviewError};
 use ostrakon_web::{ApiError, Body, Problem};
 use serde::{Deserialize, Serialize};
@@ -35,6 +35,8 @@ pub struct Item {
     pub dhash: Option<String>,
     /// The link has something that looks like a Discord ID or a token in it.
     pub needs_care: bool,
+    /// The brand the domain is disguised as with look-alike characters.
+    pub lookalike_of: Option<&'static str>,
     pub held: bool,
 }
 
@@ -45,6 +47,12 @@ impl From<QueueItem> for Item {
                 .as_deref()
                 .and_then(|v| Url::parse(&format!("https://{v}")).ok())
                 .is_some_and(|u| u.needs_care());
+        let host = q.value.as_deref().and_then(|v| match q.kind {
+            EntryKind::Domain => Domain::parse(v).ok(),
+            EntryKind::Url => Url::parse(&format!("https://{v}")).ok().map(|u| u.host().clone()),
+            EntryKind::Image => None,
+        });
+        let lookalike_of = host.as_ref().and_then(lookalike);
         let title = match (&q.value, q.kind) {
             (Some(v), _) => defang(v),
             (None, _) => "Image".to_owned(),
@@ -62,6 +70,7 @@ impl From<QueueItem> for Item {
             sha256: q.sha256.map(|s| data_encoding::HEXLOWER.encode(&s)),
             dhash: q.dhash.map(|d| format!("{:016x}", d.cast_unsigned())),
             needs_care,
+            lookalike_of,
             held: q.held,
         }
     }

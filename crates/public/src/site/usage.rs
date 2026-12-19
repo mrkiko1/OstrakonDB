@@ -48,12 +48,12 @@ pub struct Submissions {
 #[utoipa::path(get, path = "/site/usage", tag = "usage", responses((status = 200, body = Usage), (status = "4XX", body = Problem)))]
 pub async fn usage(State(state): State<PublicState>, Session(s): Session) -> Result<Json<Usage>, ApiError> {
     let today = OffsetDateTime::now_utc().date();
-    let counts = state.store.counts().await?;
+    let listed: u32 = state.index.current().counts().iter().sum();
     Ok(Json(Usage {
         month: state.store.month_usage(s.account_id).await?,
         daily: state.store.daily_usage(s.account_id).await?,
         first_day: today - time::Duration::days(29),
-        entries_in_feed: counts.domains + counts.urls + counts.images,
+        entries_in_feed: i64::from(listed),
     }))
 }
 

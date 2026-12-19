@@ -33,6 +33,24 @@ impl Store {
         Ok(expired)
     }
 
+    /// Tells consumers about renewals: they expire entries by the date they were given, so a
+    /// published entry seen a week past what they heard is sent again.
+    pub async fn announce_renewals(&self) -> Result<u64, sqlx::Error> {
+        let mut tx = self.pool.begin().await?;
+        let ids = sqlx::query_scalar!(
+            "update entries set announced_seen = last_seen
+            where status = any($1) and last_seen > announced_seen + interval '7 days' returning id",
+            &Status::PUBLISHED[..] as &[Status]
+        )
+        .fetch_all(&mut *tx)
+        .await?;
+        for id in &ids {
+            change(&mut tx, *id, ChangeOp::Upsert).await?;
+        }
+        tx.commit().await?;
+        Ok(ids.len() as u64)
+    }
+
     /// Deletes the rows of review copies past their deadline and returns their files for deleting.
     pub async fn take_due_evidence(&self) -> Result<Vec<String>, sqlx::Error> {
         sqlx::query_scalar!("delete from evidence where delete_after < now() returning file_name")
@@ -63,6 +81,15 @@ impl Store {
             "delete from sessions where (scope = 'site' and last_seen_at < $1) or (scope = 'staff' and last_seen_at < $2)",
             site,
             staff
+        )
+        .execute(&self.pool)
+        .await?;
+        let site_max = OffsetDateTime::now_utc() - SessionScope::Site.lifetime();
+        let staff_max = OffsetDateTime::now_utc() - SessionScope::Staff.lifetime();
+        sqlx::query!(
+            "delete from sessions where (scope = 'site' and created_at < $1) or (scope = 'staff' and created_at < $2)",
+            site_max,
+            staff_max
         )
         .execute(&self.pool)
         .await?;

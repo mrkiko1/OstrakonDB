@@ -6,9 +6,10 @@ mod email;
 mod error;
 mod input;
 mod path;
+mod query;
 mod url;
 
 pub use domain::{Domain, MAX_DOMAIN};
 pub use email::{Email, MAX_EMAIL};
 pub use error::ParseError;
-pub use url::{MAX_URL, Url};
+pub use url::{MAX_URL, SHORTENERS, Url};

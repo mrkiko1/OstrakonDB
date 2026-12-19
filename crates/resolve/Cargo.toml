@@ -1,0 +1,21 @@
+[package]
+name = "ostrakon-resolve"
+description = "Follows known link shorteners to where a link leads, without ever visiting the destination"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+moka.workspace = true
+ostrakon-domain.workspace = true
+reqwest.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+
+[lints]
+workspace = true

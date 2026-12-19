@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "select id, kind as \"kind: EntryKind\", value, sha256, dhash, category as \"category: Category\",\n                status as \"status: Status\", first_seen, last_seen\n            from entries\n            where dhash is not null\n                and (dhash_band(dhash, 0) = dhash_band($1, 0) or dhash_band(dhash, 1) = dhash_band($1, 1)\n                    or dhash_band(dhash, 2) = dhash_band($1, 2) or dhash_band(dhash, 3) = dhash_band($1, 3))\n                and bit_count((dhash # $1)::bit(64)) <= $2\n                and status = any($3)\n            order by bit_count((dhash # $1)::bit(64)), id\n            limit $4",
+  "query": "select id, kind as \"kind: EntryKind\", value, sha256, dhash, category as \"category: Category\",\n                status as \"status: Status\", first_seen, last_seen\n            from entries where value ilike $1 or sha256 = $2\n            order by updated_at desc limit 50",
   "describe": {
     "columns": [
       {
@@ -148,31 +148,8 @@
     ],
     "parameters": {
       "Left": [
-        "Int8",
-        "Int8",
-        {
-          "Custom": {
-            "name": "entry_status[]",
-            "kind": {
-              "Array": {
-                "Custom": {
-                  "name": "entry_status",
-                  "kind": {
-                    "Enum": [
-                      "candidate",
-                      "confirmed",
-                      "verified",
-                      "rejected",
-                      "revoked",
-                      "expired"
-                    ]
-                  }
-                }
-              }
-            }
-          }
-        },
-        "Int8"
+        "Text",
+        "Bytea"
       ]
     },
     "nullable": [
@@ -187,5 +164,5 @@
       false
     ]
   },
-  "hash": "3b56a111c5bfee535db40f9cd8801c563f678454642276105a05231224bb0c59"
+  "hash": "8932697c55bd36aac1afaddc6d4bb5124ef5236b10cf2457d24553cae680759a"
 }

@@ -23,7 +23,20 @@ pub(crate) fn per_ip(state: &PublicState, ip: ClientIp) -> Result<(), ApiError> 
     })
 }
 
-/// Runs password hashing off the async threads.
-pub(crate) async fn blocking<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> Result<T, ApiError> {
+/// Runs password hashing off the async threads, a few at a time.
+pub(crate) async fn blocking<T: Send + 'static>(
+    state: &PublicState,
+    f: impl FnOnce() -> T + Send + 'static,
+) -> Result<T, ApiError> {
+    let _slot = state.limits.hashing.acquire().await.map_err(ApiError::internal)?;
     tokio::task::spawn_blocking(f).await.map_err(ApiError::internal)
+}
+
+/// Counts a password check against the email or account it is for.
+pub(crate) fn per_password(state: &PublicState, who: String) -> Result<(), ApiError> {
+    let now = time::OffsetDateTime::now_utc().unix_timestamp();
+    state.limits.per_email.check(who, now).map_err(|retry_after| ApiError::Limited {
+        retry_after,
+        detail: "Too many tries for this account. Wait a minute, or reset your password.".into(),
+    })
 }

@@ -7,8 +7,10 @@ mod import;
 mod publish;
 
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::Duration;
 
+use ostrakon_feed::FeedSigner;
 use ostrakon_store::Store;
 use ostrakon_vault::EvidenceDir;
 use tokio_util::sync::CancellationToken;
@@ -20,6 +22,8 @@ pub struct Worker {
     pub store: Store,
     pub evidence: EvidenceDir,
     pub snapshot_dir: PathBuf,
+    /// Signs snapshot bundles.
+    pub signer: Arc<FeedSigner>,
     pub http: reqwest::Client,
 }
 

@@ -18,7 +18,7 @@ pub const REMAINING: HeaderName = HeaderName::from_static("ostrakon-remaining-mo
 
 /// The key a request was made with.
 #[derive(Debug, Clone, Copy)]
-pub struct Key(pub KeyAuth);
+pub struct Key(pub KeyAuth, pub [u8; 32]);
 
 impl FromRequestParts<PublicState> for Key {
     type Rejection = ApiError;
@@ -30,14 +30,20 @@ impl FromRequestParts<PublicState> for Key {
         let presented = header.strip_prefix("Bearer ").ok_or(ApiError::Unauthorized(missing))?;
         let hash = ApiKey::presented_hash(presented.trim())
             .ok_or(ApiError::Unauthorized("That is not an OstrakonDB API key."))?;
-        let key = state.store.authenticate_key(&hash).await?.ok_or(ApiError::Unauthorized(
-            "That key does not exist or was revoked. Make a new one in the dashboard.",
-        ))?;
+        let key = if let Some(known) = state.limits.keys.get(&hash) {
+            known
+        } else {
+            let key = state.store.authenticate_key(&hash).await?.ok_or(ApiError::Unauthorized(
+                "That key does not exist or was revoked. Make a new one in the dashboard.",
+            ))?;
+            state.limits.keys.insert(hash, key);
+            key
+        };
         if state.limits.touched.get(&key.key_id).is_none() {
             state.limits.touched.insert(key.key_id, ());
             state.store.touch_key(key.key_id).await?;
         }
-        Ok(Self(key))
+        Ok(Self(key, hash))
     }
 }
 
@@ -86,8 +92,9 @@ impl Key {
         Err(ApiError::internal("the monthly count did not load"))
     }
 
-    pub fn require_submitter(&self) -> Result<(), ApiError> {
-        if self.0.can_submit {
+    /// Writing asks the database, not the cache: a key just revoked or unapproved sends nothing.
+    pub async fn require_submitter(&self, state: &PublicState) -> Result<(), ApiError> {
+        if state.store.authenticate_key(&self.1).await?.is_some_and(|key| key.can_submit) {
             Ok(())
         } else {
             Err(ApiError::Forbidden(

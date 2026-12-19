@@ -12,9 +12,11 @@ publish.workspace = true
 data-encoding.workspace = true
 ed25519-dalek.workspace = true
 ostrakon-domain.workspace = true
+ostrakon-index.workspace = true
 ostrakon-store.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
+tar = "0.4"
 thiserror.workspace = true
 time = { workspace = true, features = ["macros", "formatting"] }
 uuid.workspace = true

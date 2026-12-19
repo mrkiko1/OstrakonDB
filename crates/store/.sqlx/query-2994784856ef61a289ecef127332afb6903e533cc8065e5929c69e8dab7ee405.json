@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "delete from email_tokens where account_id = $1 and purpose = 'reset'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2994784856ef61a289ecef127332afb6903e533cc8065e5929c69e8dab7ee405"
+}

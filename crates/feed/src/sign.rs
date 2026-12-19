@@ -5,6 +5,8 @@ use sha2::{Digest, Sha256};
 
 /// The response header that carries the signature.
 pub const SIGNATURE_HEADER: &str = "ostrakon-signature";
+/// Put before a bundle's manifest, so its signature can never pass for a response's.
+const BUNDLE_CONTEXT: &[u8] = b"ostrakon-bundle-v1\n";
 /// How old a signature may be before a consumer should refuse it as a replay.
 const MAX_AGE: i64 = 300;
 
@@ -65,6 +67,13 @@ impl FeedSigner {
         let signature = self.key.sign(&signed_bytes(unix_seconds, body));
         format!("t={unix_seconds},k={},s={}", self.key_id, data_encoding::BASE64.encode(&signature.to_bytes()))
     }
+
+    /// `k=<key id>,s=<base64 signature of the manifest>`, for a file, which has no time to be fresh.
+    #[must_use]
+    pub fn sign_bundle(&self, manifest: &[u8]) -> String {
+        let signature = self.key.sign(&[BUNDLE_CONTEXT, manifest].concat());
+        format!("k={},s={}", self.key_id, data_encoding::BASE64.encode(&signature.to_bytes()))
+    }
 }
 
 /// What a consumer does with a response: checks the signature against the pinned key and that it is
@@ -80,6 +89,16 @@ pub fn verify(public_key: &[u8; 32], header: &str, body: &[u8], now: i64) -> Res
         return Err(SignError::Stale);
     }
     Ok(())
+}
+
+/// Checks a bundle's `manifest.sig` against the pinned key. The manifest then vouches for every file
+/// it names by SHA-256.
+pub fn verify_bundle(public_key: &[u8; 32], signature: &str, manifest: &[u8]) -> Result<(), SignError> {
+    let encoded = signature.split(',').find_map(|part| part.strip_prefix("s=")).ok_or(SignError::Header)?;
+    let bytes = data_encoding::BASE64.decode(encoded.trim().as_bytes()).map_err(|_| SignError::Header)?;
+    let sig = Signature::from_slice(&bytes).map_err(|_| SignError::Header)?;
+    let key = VerifyingKey::from_bytes(public_key).map_err(|_| SignError::Header)?;
+    key.verify_strict(&[BUNDLE_CONTEXT, manifest].concat(), &sig).map_err(|_| SignError::Mismatch)
 }
 
 fn signed_bytes(t: i64, body: &[u8]) -> Vec<u8> {

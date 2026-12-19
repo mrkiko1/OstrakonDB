@@ -1,4 +1,5 @@
-use ostrakon_domain::{ActorKind, Category, ChangeOp, EntryKind, Status, Verdict};
+use ostrakon_domain::intake::Refusal;
+use ostrakon_domain::{ActorKind, Category, ChangeOp, Domain, EntryKind, Status, Subject, Url, Verdict};
 use serde_json::json;
 use sqlx::PgConnection;
 use time::OffsetDateTime;
@@ -6,6 +7,7 @@ use uuid::Uuid;
 
 use crate::Store;
 use crate::audit::append;
+use crate::intake::{IntakeError, check_hosts};
 
 /// What a reviewer decided about the item they hold.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -38,6 +40,10 @@ pub enum ReviewError {
     AlreadyDecided,
     #[error("Images cannot be filed as adult bait.")]
     AdultBaitImage,
+    #[error("The image was deleted before it could be checked. It comes back when someone sends it again.")]
+    NoCopy,
+    #[error(transparent)]
+    Refused(#[from] Refusal),
     #[error(transparent)]
     Database(#[from] sqlx::Error),
 }
@@ -67,7 +73,11 @@ impl Store {
             r#"select e.status as "status: Status", e.kind as "kind: EntryKind",
                 exists (select 1 from claims c where c.entry_id = e.id and c.account_id = $2 and c.until > now())
                     as "held!",
-                exists (select 1 from decisions d where d.entry_id = e.id and d.actor_id = $2) as "mine!"
+                exists (select 1 from decisions d where d.entry_id = e.id and d.actor_id = $2
+                    and d.created_at > coalesce(e.reopened_at, '-infinity')) as "mine!",
+                exists (select 1 from evidence ev where ev.entry_id = e.id and ev.appeal_id is null) as "copy!",
+                exists (select 1 from changes c where c.entry_id = e.id) as "announced!",
+                e.value
             from entries e where e.id = $1 for update of e"#,
             entry,
             actor
@@ -81,6 +91,15 @@ impl Store {
         let second_look = row.status == Status::Confirmed && row.kind != EntryKind::Image;
         if row.mine || !(row.status == Status::Candidate || second_look) {
             return Err(ReviewError::AlreadyDecided);
+        }
+        if let Decision::Confirm(_) = decision {
+            // the host lists may have changed since the submission
+            if row.status == Status::Candidate {
+                recheck(&mut tx, row.kind, row.value.as_deref()).await?;
+                if row.kind == EntryKind::Image && !row.copy {
+                    return Err(ReviewError::NoCopy);
+                }
+            }
         }
         // the copy goes on every decision, not only on a purge
         let deleted_file = delete_evidence(&mut tx, entry).await?;
@@ -105,6 +124,15 @@ impl Store {
                     change(&mut tx, entry, ChangeOp::Remove).await?;
                 }
                 Some(Status::Rejected)
+            }
+            // an entry consumers already heard of keeps its row, so they can be told to drop it
+            Decision::Illegal if row.announced => {
+                record(&mut tx, entry, actor, actor_kind, Verdict::Purge).await?;
+                set_status(&mut tx, entry, Status::Rejected, None).await?;
+                if row.status.is_published() {
+                    change(&mut tx, entry, ChangeOp::Remove).await?;
+                }
+                None
             }
             Decision::Illegal => {
                 sqlx::query!("delete from entries where id = $1", entry).execute(&mut *tx).await?;
@@ -159,10 +187,12 @@ async fn record(
 pub(crate) async fn earned(conn: &mut PgConnection, entry: Uuid) -> Result<Option<Status>, sqlx::Error> {
     let row = sqlx::query!(
         r#"select
-            (select count(distinct actor_id) from decisions
-                where entry_id = $1 and verdict = 'confirm' and actor_kind = 'human') as "approvals!",
+            (select count(distinct d.actor_id) from decisions d join entries e on e.id = d.entry_id
+                where d.entry_id = $1 and d.verdict = 'confirm' and d.actor_kind = 'human'
+                    and d.created_at > coalesce(e.reopened_at, '-infinity')) as "approvals!",
             exists (select 1 from import_listings l join import_sources s on s.id = l.source_id
-                where l.entry_id = $1 and s.independent) as "independent!""#,
+                where l.entry_id = $1 and s.independent and l.last_listed_at > now() - interval '7 days')
+                as "independent!""#,
         entry
     )
     .fetch_one(conn)
@@ -188,10 +218,27 @@ pub(crate) async fn set_status(
     Ok(())
 }
 
-/// Queues a feed change. The publisher gives it its sequence number.
+/// Queues a feed change and notes the sighting it announces. The publisher gives it its number.
 pub(crate) async fn change(conn: &mut PgConnection, entry: Uuid, op: ChangeOp) -> Result<(), sqlx::Error> {
-    sqlx::query!("insert into changes (entry_id, op) values ($1, $2)", entry, op as ChangeOp).execute(conn).await?;
+    sqlx::query!("insert into changes (entry_id, op) values ($1, $2)", entry, op as ChangeOp)
+        .execute(&mut *conn)
+        .await?;
+    sqlx::query!("update entries set announced_seen = last_seen where id = $1", entry).execute(conn).await?;
     Ok(())
+}
+
+async fn recheck(conn: &mut PgConnection, kind: EntryKind, value: Option<&str>) -> Result<(), ReviewError> {
+    let subject = value.and_then(|v| match kind {
+        EntryKind::Domain => Domain::parse(v).ok().map(Subject::Domain),
+        EntryKind::Url => Url::parse(&format!("https://{v}")).ok().map(Subject::Url),
+        EntryKind::Image => None,
+    });
+    let Some(subject) = subject else { return Ok(()) };
+    match check_hosts(conn, &subject).await {
+        Ok(_) => Ok(()),
+        Err(IntakeError::Refused(r)) => Err(r.into()),
+        Err(IntakeError::Database(e)) => Err(e.into()),
+    }
 }
 
 /// Deletes the review copy's row and returns its file name.

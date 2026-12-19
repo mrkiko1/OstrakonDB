@@ -6,8 +6,10 @@ use image::DynamicImage;
 use crate::hex::{self, HexError};
 use crate::pixels::luminance;
 
-/// Two hashes at most this many bits apart are near copies.
+/// Two hashes at most this many bits apart are near copies, unless a caller asks otherwise.
 pub const NEAR_BITS: u32 = 3;
+/// The widest distance a caller may ask for. Past this, unrelated images start to match.
+pub const MAX_NEAR_BITS: u32 = 10;
 
 /// Cells whose means differ by less than this are the same colour. Real content differs by at
 /// least about 0.1 on the 16 bit scale; float rounding stays far below 1e-6.
@@ -40,10 +42,17 @@ impl DHash {
         (self.0 ^ other.0).count_ones()
     }
 
+    /// Whether the two differ in at most `max` bits. `NEAR_BITS` is the usual choice.
     #[must_use]
-    pub const fn is_near(self, other: Self) -> bool {
-        self.distance(other) <= NEAR_BITS
+    pub const fn is_near(self, other: Self, max: u32) -> bool {
+        self.distance(other) <= max
     }
+}
+
+/// Points sampled along one side of a cell of `len` pixels, and the step between them.
+const fn step(len: u32) -> u32 {
+    let step = len / 16;
+    if step == 0 { 1 } else { step }
 }
 
 /// Mean luminance per cell. Cell edges use integer division, every cell is at least one pixel.
@@ -67,11 +76,11 @@ fn span(i: usize, len: u32, parts: usize) -> (u32, u32) {
     (start, at(i + 1).max(start + 1))
 }
 
-/// Samples at most 16 by 16 points, so a huge cell costs the same as a small one. The sum runs row
-/// by row in f64, the same order as Keroku, so the result is bit for bit the same.
+/// Samples every `len / 16`th point, so a huge cell costs about the same as a small one: at most 31
+/// by 31 points, reached by a 31 pixel cell, where the step is still 1. The sum runs row by row in
+/// f64, the same order as Keroku, so the result is bit for bit the same.
 fn mean(image: &DynamicImage, x0: u32, y0: u32, x1: u32, y1: u32) -> f64 {
-    let step = |a: u32, b: u32| ((b - a) / 16).max(1) as usize;
-    let (sx, sy) = (step(x0, x1), step(y0, y1));
+    let (sx, sy) = (step(x1 - x0) as usize, step(y1 - y0) as usize);
     let mut sum = 0.0;
     let mut n = 0u32;
     for y in (y0..y1).step_by(sy) {
@@ -120,8 +129,9 @@ mod tests {
     #[test]
     fn near_is_inclusive_at_three_bits() {
         let a = DHash(0);
-        assert!(a.is_near(DHash(0b111)));
-        assert!(!a.is_near(DHash(0b1111)));
+        assert!(a.is_near(DHash(0b111), NEAR_BITS));
+        assert!(!a.is_near(DHash(0b1111), NEAR_BITS));
+        assert!(a.is_near(DHash(0b1111), 4));
     }
 
     #[test]
@@ -130,6 +140,13 @@ mod tests {
             let flat = DynamicImage::ImageLuma8(GrayImage::from_pixel(w, h, Luma([90])));
             assert_eq!(DHash::of(&flat), None, "{w}x{h}");
         }
+    }
+
+    #[test]
+    fn a_cell_is_sampled_at_most_31_times_a_side() {
+        let samples = |len: u32| len.div_ceil(step(len));
+        assert_eq!((samples(16), samples(31), samples(33), samples(4000)), (16, 31, 17, 16));
+        assert_eq!((1..100_000).map(samples).max(), Some(31));
     }
 
     #[test]

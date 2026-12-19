@@ -1,25 +1,18 @@
 {
   "db_name": "PostgreSQL",
-  "query": "select count(*) filter (where kind = 'domain') as \"domains!\", count(*) filter (where kind = 'url') as \"urls!\",\n                count(*) filter (where kind = 'image') as \"images!\"\n            from entries where status = any($1)",
+  "query": "update entries set announced_seen = last_seen\n            where status = any($1) and last_seen > announced_seen + interval '7 days' returning id",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "domains!",
-        "type_info": "Int8",
-        "origin": "Expression"
-      },
-      {
-        "ordinal": 1,
-        "name": "urls!",
-        "type_info": "Int8",
-        "origin": "Expression"
-      },
-      {
-        "ordinal": 2,
-        "name": "images!",
-        "type_info": "Int8",
-        "origin": "Expression"
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "id"
+          }
+        }
       }
     ],
     "parameters": {
@@ -49,10 +42,8 @@
       ]
     },
     "nullable": [
-      null,
-      null,
-      null
+      false
     ]
   },
-  "hash": "2d5ed9da210516e7cce20c333cf4a962f9fb4ccd7d1ed1beca08423a16e25f6d"
+  "hash": "c6b6a82183ef10c170a21e5c58fc4d7b526323a12e9781b872d14c04dc930007"
 }

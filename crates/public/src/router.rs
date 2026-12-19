@@ -78,26 +78,27 @@ fn site() -> OpenApiRouter<PublicState> {
         .merge(OpenApiRouter::new().routes(routes!(appeals::create)).layer(DefaultBodyLimit::max(UPLOAD_LIMIT)))
 }
 
-fn parts() -> (Router<PublicState>, utoipa::openapi::OpenApi) {
+/// The keyed routes, the cookie routes, and one document for both.
+fn parts() -> (Router<PublicState>, Router<PublicState>, utoipa::openapi::OpenApi) {
     let (api, mut doc) = api().split_for_parts();
     let (site, site_doc) = site().split_for_parts();
     doc.merge(site_doc);
-    (api.merge(site), doc)
+    (api, site, doc)
 }
 
 /// Every route with its layers. Cookie routes only accept state-changing requests from the site's
 /// origin; `/v1` uses keys and Polar signs its webhook, so neither needs that check.
 pub fn router(state: PublicState) -> Router {
-    let (routes, _) = parts();
-    let checked = routes.layer(axum::middleware::from_fn_with_state(state.clone(), require_origin::<PublicState>));
+    let (api, site, _) = parts();
+    let site = site.layer(axum::middleware::from_fn_with_state(state.clone(), require_origin::<PublicState>));
     let webhook = Router::new().route("/polar/webhook", post(billing::webhook));
-    security_headers(checked.merge(webhook).layer(DefaultBodyLimit::max(JSON_LIMIT)).with_state(state))
+    security_headers(api.merge(site).merge(webhook).layer(DefaultBodyLimit::max(JSON_LIMIT)).with_state(state))
 }
 
 /// The `OpenAPI` document, for generating the client.
 #[must_use]
 pub fn openapi() -> utoipa::openapi::OpenApi {
-    let mut doc = parts().1;
+    let mut doc = parts().2;
     ostrakon_web::qualify_operation_ids(&mut doc);
     doc
 }

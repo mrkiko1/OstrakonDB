@@ -6,10 +6,12 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use axum::Router;
-use ostrakon_feed::FeedSigner;
+use ostrakon_feed::{FeedSigner, current_index};
+use ostrakon_index::Matcher;
 use ostrakon_mail::Mailer;
 use ostrakon_polar::{Polar, PolarConfig};
 use ostrakon_public::{DiscordConfig, Limits, PublicConfig, PublicState};
+use ostrakon_resolve::Resolver;
 use ostrakon_staff::{StaffConfig, StaffState};
 use ostrakon_store::{Store, UsageRow};
 use ostrakon_vault::{EvidenceDir, Vault};
@@ -25,6 +27,8 @@ type Error = Box<dyn std::error::Error + Send + Sync>;
 
 /// How often counted lookups are written to Postgres. A crash loses at most this much counting.
 const USAGE_FLUSH: Duration = Duration::from_secs(5);
+const INDEX_AGE: Duration = Duration::from_secs(60);
+const INDEX_SETTLE: Duration = Duration::from_millis(500);
 
 pub async fn store() -> Result<Store, Error> {
     let connections = config::number("OSTRAKON_DB_CONNECTIONS", 10, 200)?;
@@ -89,10 +93,15 @@ pub async fn public() -> Result<(), Error> {
     let store = store().await?;
     let (evidence, _) = evidence()?;
     let snapshot_dir = config::path("OSTRAKON_SNAPSHOT_DIR")?;
+    std::fs::create_dir_all(&snapshot_dir)?;
+    // the first index is compiled before the first request is taken
+    let index = Matcher::create(snapshot_dir.join("live.ostidx"), &current_index(&store).await?)?;
     let stop = CancellationToken::new();
     let (feed, _) = broadcast::channel(64);
     let state = PublicState {
         store: store.clone(),
+        index: Arc::new(index),
+        resolver: Arc::new(Resolver::new()?),
         evidence,
         signer: Arc::new(FeedSigner::from_file(&config::path("OSTRAKON_FEED_KEY_FILE")?)?),
         mailer: mailer()?,
@@ -109,6 +118,7 @@ pub async fn public() -> Result<(), Error> {
     };
     let listener = tokio::spawn(listen(store.clone(), feed, stop.clone()));
     let flusher = tokio::spawn(flush_usage(state.clone(), stop.clone()));
+    let indexer = tokio::spawn(keep_index(state.clone(), stop.clone()));
     let router = with_app(ostrakon_public::router(state), config::optional("OSTRAKON_SITE_DIR"));
     let stopping = stop.clone();
     serve(config::addr("OSTRAKON_PUBLIC_ADDR", "127.0.0.1:8080")?, router, async move {
@@ -119,6 +129,7 @@ pub async fn public() -> Result<(), Error> {
     stop.cancel();
     listener.await?;
     flusher.await?;
+    indexer.await?;
     Ok(())
 }
 
@@ -128,6 +139,8 @@ async fn listen(store: Store, feed: broadcast::Sender<i64>, stop: CancellationTo
     while !stop.is_cancelled() {
         match store.feed_listener().await {
             Ok(mut listener) => loop {
+                // whatever was published while nobody listened is picked up now
+                let _ = feed.send(0);
                 tokio::select! {
                     () = stop.cancelled() => return,
                     note = listener.recv() => match note {
@@ -141,6 +154,24 @@ async fn listen(store: Store, feed: broadcast::Sender<i64>, stop: CancellationTo
         tokio::select! {
             () = stop.cancelled() => return,
             () = tokio::time::sleep(Duration::from_secs(5)) => {}
+        }
+    }
+}
+
+/// Recompiles the index when the feed moves, and every minute in case a notice was missed.
+async fn keep_index(state: PublicState, stop: CancellationToken) {
+    let mut moved = state.feed.subscribe();
+    loop {
+        tokio::select! {
+            () = stop.cancelled() => return,
+            _ = moved.recv() => {}
+            () = tokio::time::sleep(INDEX_AGE) => {}
+        }
+        // a burst of changes makes one build
+        tokio::time::sleep(INDEX_SETTLE).await;
+        moved = moved.resubscribe();
+        if let Err(e) = state.refresh_index().await {
+            tracing::error!(error = %e, "index not rebuilt, still serving the last one");
         }
     }
 }
@@ -186,10 +217,11 @@ pub async fn worker() -> Result<(), Error> {
     let (evidence, _) = evidence()?;
     let snapshot_dir = config::path("OSTRAKON_SNAPSHOT_DIR")?;
     std::fs::create_dir_all(&snapshot_dir)?;
+    let signer = Arc::new(FeedSigner::from_file(&config::path("OSTRAKON_FEED_KEY_FILE")?)?);
     let http =
         reqwest::Client::builder().timeout(Duration::from_secs(120)).user_agent("OstrakonDB importer").build()?;
     let stop = CancellationToken::new();
-    let run = tokio::spawn(Worker { store, evidence, snapshot_dir, http }.run(stop.clone()));
+    let run = tokio::spawn(Worker { store, evidence, snapshot_dir, signer, http }.run(stop.clone()));
     shutdown_signal().await;
     stop.cancel();
     run.await?;

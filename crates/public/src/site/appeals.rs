@@ -147,6 +147,11 @@ pub async fn create(
         }
         _ => AppealProof::None,
     };
+    // the image is read before anything is filed, so a bad one leaves no appeal behind
+    let copy = match (file, listed.kind) {
+        (Some(file), EntryKind::Image) => Some(review_copy::prepare_bounded(&state.limits.images, file).await?.1),
+        _ => None,
+    };
     let secret = Secret::new().map_err(ApiError::internal)?;
     let token = match proof {
         AppealProof::Dns => {
@@ -166,13 +171,10 @@ pub async fn create(
         AppealError::NotListed | AppealError::AlreadyDecided => {
             ApiError::NotFound("That entry is not listed, so there is nothing to appeal.")
         }
+        AppealError::TooMany => ApiError::Conflict(e.to_string()),
         AppealError::Database(e) => e.into(),
     })?;
-    if let (Some(file), EntryKind::Image) = (file, listed.kind) {
-        let (_, copy) = tokio::task::spawn_blocking(move || review_copy::prepare(&file))
-            .await
-            .map_err(ApiError::internal)?
-            .map_err(|e| ApiError::BadRequest(e.to_string()))?;
+    if let Some(copy) = copy {
         let stored = state.evidence.write(&copy).await.map_err(ApiError::internal)?;
         let evidence = NewEvidence {
             file_name: stored.file_name,

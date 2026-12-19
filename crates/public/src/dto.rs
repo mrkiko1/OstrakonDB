@@ -1,7 +1,7 @@
 //! Entries as the API returns them. Field names match the feed's lines.
 
 use ostrakon_domain::{Category, EntryKind, Status};
-use ostrakon_store::{Entry, Near};
+use ostrakon_index::{Near, Record};
 use serde::Serialize;
 use time::Date;
 use uuid::Uuid;
@@ -29,34 +29,42 @@ pub struct EntryOut {
     pub expires_at: Date,
 }
 
-impl From<&Entry> for EntryOut {
-    fn from(e: &Entry) -> Self {
+impl EntryOut {
+    /// A domain or link entry, found under `value`.
+    pub(crate) fn named(record: &Record, value: &str) -> Self {
+        Self { value: Some(value.to_owned()), sha256: None, ..Self::unnamed(record) }
+    }
+
+    /// An image entry: its key is its file's SHA-256.
+    pub(crate) fn unnamed(record: &Record) -> Self {
+        let sha256 = (record.kind == EntryKind::Image).then(|| data_encoding::HEXLOWER.encode(&record.key));
         Self {
-            id: e.id,
-            kind: e.kind,
-            value: e.value.clone(),
-            sha256: e.sha256.map(|s| s.to_string()),
-            dhash: e.dhash.map(|d| d.to_string()),
-            category: e.category,
-            tier: e.status,
-            first_seen: e.first_seen.date(),
-            last_seen: e.last_seen.date(),
-            expires_at: (e.last_seen + e.kind.lifetime()).date(),
+            id: Uuid::from_bytes(record.id),
+            kind: record.kind,
+            value: None,
+            sha256,
+            dhash: record.dhash.map(|d| d.to_string()),
+            category: record.category,
+            tier: record.tier,
+            first_seen: record.first_seen,
+            last_seen: record.last_seen,
+            expires_at: record.expires,
         }
     }
 }
 
-/// A listed image within 3 bits of the one looked up. Only ever a reason for staff to look: near
-/// hashes can be forged.
+/// A listed image close to the one looked up. Only ever a reason for staff to look: near hashes can
+/// be forged.
 #[derive(Debug, Clone, Serialize, utoipa::ToSchema)]
 pub struct NearOut {
     pub entry: EntryOut,
+    /// How many of the 64 bits differ.
     pub distance: u32,
 }
 
 impl From<&Near> for NearOut {
     fn from(n: &Near) -> Self {
-        Self { entry: EntryOut::from(&n.entry), distance: n.distance }
+        Self { entry: EntryOut::unnamed(&n.record), distance: n.distance }
     }
 }
 
@@ -68,11 +76,17 @@ pub struct Lookup {
     /// For images only: listed images that look alike.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub near: Vec<NearOut>,
+    /// The brand this domain is disguised as with look-alike characters. A hint, listed or not.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lookalike_of: Option<&'static str>,
+    /// Where a short link leads, when that is what was checked.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub resolved: Option<String>,
 }
 
 impl Lookup {
     #[must_use]
-    pub fn of(entry: Option<&Entry>) -> Self {
-        Self { entry: entry.map(EntryOut::from), near: Vec::new() }
+    pub const fn of(entry: Option<EntryOut>) -> Self {
+        Self { entry, near: Vec::new(), lookalike_of: None, resolved: None }
     }
 }

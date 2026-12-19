@@ -4,7 +4,7 @@
 use axum::Json;
 use axum::extract::{Multipart, State};
 use ostrakon_domain::{Category, Domain, Status, Subject, Url};
-use ostrakon_store::{IntakeError, NewEvidence, Source, Submission};
+use ostrakon_store::{IntakeError, NewEvidence, Source, Submission, Submitted as Done};
 use ostrakon_web::{ApiError, Body, Problem};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -28,6 +28,9 @@ pub struct Submitted {
     /// False when it joined an entry that already existed.
     pub created: bool,
     pub status: Status,
+    /// For a short link, the entry also filed for where it leads.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub destination_entry_id: Option<Uuid>,
 }
 
 #[derive(Debug, Deserialize, utoipa::ToSchema)]
@@ -49,19 +52,25 @@ pub async fn submit(
     key: Key,
     Body(s): Body<NewSubmission>,
 ) -> Result<Counted<Json<Submitted>>, ApiError> {
-    key.require_submitter()?;
+    key.require_submitter(&state).await?;
     let remaining = key.charge(&state, 1).await?;
     let bad = |e: ostrakon_domain::ParseError| ApiError::BadRequest(e.to_string());
     let (subject, category) = match s {
         NewSubmission::Domain { value, category } => (Subject::Domain(Domain::parse(&value).map_err(bad)?), category),
         NewSubmission::Url { value, category } => (Subject::Url(Url::parse(&value).map_err(bad)?), category),
     };
+    let source = Source::Key(key.0.key_id);
     let done = state
         .store
-        .submit(Submission { subject: &subject, category, source: Source::Key(key.0.key_id), evidence: None })
+        .submit(Submission { subject: &subject, category, source, evidence: None })
         .await
         .map_err(refused)?;
-    Ok(Counted(remaining, Json(Submitted { entry_id: done.entry_id, created: done.created, status: done.status })))
+    let destination_entry_id = match &subject {
+        Subject::Url(link) => file_destination(&state, link, category, source).await?,
+        _ => None,
+    };
+    let Done { entry_id, created, status, .. } = done;
+    Ok(Counted(remaining, Json(Submitted { entry_id, created, status, destination_entry_id })))
 }
 
 /// Multipart: `file` (PNG, JPEG, WebP or GIF, up to 10 MB), `category`, and optionally `text` read
@@ -73,7 +82,7 @@ pub async fn submit_image(
     key: Key,
     mut form: Multipart,
 ) -> Result<Counted<Json<Submitted>>, ApiError> {
-    key.require_submitter()?;
+    key.require_submitter(&state).await?;
     let remaining = key.charge(&state, 1).await?;
     let (mut file, mut category, mut text, mut qr) = (None, None, None, None);
     while let Some(field) =
@@ -97,10 +106,7 @@ pub async fn submit_image(
     if !category.takes_images() {
         return Err(ApiError::Conflict(ostrakon_domain::intake::Refusal::AdultBaitImage.to_string()));
     }
-    let (hashes, copy) = tokio::task::spawn_blocking(move || review_copy::prepare(&file))
-        .await
-        .map_err(ApiError::internal)?
-        .map_err(|e| ApiError::BadRequest(e.to_string()))?;
+    let (hashes, copy) = review_copy::prepare_bounded(&state.limits.images, file).await?;
     let stored = state.evidence.write(&copy).await.map_err(ApiError::internal)?;
     let evidence = NewEvidence {
         file_name: stored.file_name.clone(),
@@ -117,8 +123,25 @@ pub async fn submit_image(
     if !outcome.as_ref().is_ok_and(|d| d.evidence_kept) {
         state.evidence.delete(&stored.file_name).await.map_err(ApiError::internal)?;
     }
-    let done = outcome.map_err(refused)?;
-    Ok(Counted(remaining, Json(Submitted { entry_id: done.entry_id, created: done.created, status: done.status })))
+    let Done { entry_id, created, status, .. } = outcome.map_err(refused)?;
+    Ok(Counted(remaining, Json(Submitted { entry_id, created, status, destination_entry_id: None })))
+}
+
+/// Files where a short link leads as a candidate of its own. A destination that can never be listed
+/// is left out without failing the submission.
+async fn file_destination(
+    state: &PublicState,
+    link: &Url,
+    category: Category,
+    source: Source<'_>,
+) -> Result<Option<Uuid>, ApiError> {
+    let Some(there) = state.resolver.follow(link).await else { return Ok(None) };
+    let subject = Subject::Url(there);
+    match state.store.submit(Submission { subject: &subject, category, source, evidence: None }).await {
+        Ok(done) => Ok(Some(done.entry_id)),
+        Err(IntakeError::Refused(_)) => Ok(None),
+        Err(IntakeError::Database(e)) => Err(e.into()),
+    }
 }
 
 /// Reports a hit on a published entry, which renews it.
@@ -129,7 +152,7 @@ pub async fn sighting(
     key: Key,
     Body(s): Body<Sighting>,
 ) -> Result<Counted<axum::http::StatusCode>, ApiError> {
-    key.require_submitter()?;
+    key.require_submitter(&state).await?;
     let remaining = key.charge(&state, 1).await?;
     if !state.store.record_sighting(s.entry_id, key.0.key_id).await? {
         return Err(ApiError::NotFound("No published entry has that id."));

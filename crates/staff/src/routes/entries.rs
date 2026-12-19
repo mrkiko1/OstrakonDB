@@ -15,7 +15,7 @@ use crate::session::{Admin, Staff};
 #[derive(Debug, Deserialize, utoipa::IntoParams)]
 #[into_params(parameter_in = Query)]
 pub struct Find {
-    /// The start of a domain or link, or a whole SHA-256.
+    /// Part of a domain or link, or a whole SHA-256.
     pub q: String,
 }
 
@@ -57,12 +57,12 @@ pub async fn find(
     _: Staff,
     Query(f): Query<Find>,
 ) -> Result<Json<Vec<EntryItem>>, ApiError> {
-    let q = f.q.trim().to_ascii_lowercase();
+    let q = f.q.trim();
     if q.len() < 3 || q.len() > 2048 {
         return Err(ApiError::BadRequest("Type at least three characters.".into()));
     }
     let sha = q.parse::<Sha256>().ok();
-    let found = state.store.search_entries(&q, sha.as_ref().map(|s| &s.0[..])).await?;
+    let found = state.store.search_entries(q, sha.as_ref().map(|s| &s.0[..])).await?;
     Ok(Json(
         found
             .iter()

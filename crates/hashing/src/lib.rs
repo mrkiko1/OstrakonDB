@@ -10,7 +10,7 @@ mod serde;
 mod sha256;
 
 pub use decode::{ImageError, MAX_BYTES, MAX_PIXELS, decode};
-pub use dhash::{DHash, NEAR_BITS};
+pub use dhash::{DHash, MAX_NEAR_BITS, NEAR_BITS};
 pub use hex::HexError;
 pub use sha256::Sha256;
 

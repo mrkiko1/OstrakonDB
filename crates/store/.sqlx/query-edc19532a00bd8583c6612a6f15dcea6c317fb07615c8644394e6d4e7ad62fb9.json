@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "select exists (select 1 from subscriptions where account_id = $1 and status in ('active', 'trialing', 'past_due'))\n                as \"paying!\"",
+  "query": "select exists (select 1 from subscriptions where account_id = $1\n                and status in ('active', 'trialing', 'past_due') and not cancel_at_period_end) as \"paying!\"",
   "describe": {
     "columns": [
       {
@@ -19,5 +19,5 @@
       null
     ]
   },
-  "hash": "b64684ca73dc2ed19387315d0132aaca7fee5e18eb53856c3cc523d0d2a625c2"
+  "hash": "edc19532a00bd8583c6612a6f15dcea6c317fb07615c8644394e6d4e7ad62fb9"
 }

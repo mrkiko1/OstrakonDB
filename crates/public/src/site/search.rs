@@ -2,19 +2,17 @@
 //! listed without a key.
 
 use axum::Json;
-use axum::extract::{Query, State};
+use axum::extract::State;
 use ostrakon_domain::{Domain, EntryKind, Sha256, Url};
-use ostrakon_store::Counts;
 use ostrakon_web::{ApiError, Body, ClientIp, Problem};
 use serde::{Deserialize, Serialize};
 
 use super::per_ip;
-use crate::PublicState;
-use crate::dto::{EntryOut, NearOut};
-use crate::v1::lookup::{ImageQuery, image_lookup};
+use crate::dto::{EntryOut, Lookup, NearOut};
+use crate::v1::lookup::ImageQuery;
+use crate::{PublicState, answer};
 
-#[derive(Debug, Deserialize, utoipa::IntoParams)]
-#[into_params(parameter_in = Query)]
+#[derive(Debug, Deserialize, utoipa::ToSchema)]
 pub struct Search {
     /// A domain, a link, or a file's SHA-256.
     pub q: String,
@@ -28,57 +26,47 @@ pub struct Found {
     pub shown: String,
     pub entry: Option<EntryOut>,
     pub near: Vec<NearOut>,
+    /// Where a short link leads, when that is what was checked.
+    pub resolved: Option<String>,
+}
+
+impl Found {
+    fn new(kind: EntryKind, shown: String, lookup: Lookup) -> Self {
+        Self { kind, shown, entry: lookup.entry, near: lookup.near, resolved: lookup.resolved }
+    }
 }
 
 #[derive(Debug, Serialize, utoipa::ToSchema)]
 pub struct Stats {
-    pub domains: i64,
-    pub urls: i64,
-    pub images: i64,
+    pub domains: u32,
+    pub urls: u32,
+    pub images: u32,
 }
 
-#[utoipa::path(get, path = "/site/search", tag = "search", params(Search), responses((status = 200, body = Found), (status = "4XX", body = Problem)))]
+/// The query goes in the body, so a searched link stays out of every log on the way.
+#[utoipa::path(post, path = "/site/search", tag = "search", request_body = Search, responses((status = 200, body = Found), (status = "4XX", body = Problem)))]
 pub async fn search(
     State(state): State<PublicState>,
     ip: ClientIp,
-    Query(q): Query<Search>,
+    Body(q): Body<Search>,
 ) -> Result<Json<Found>, ApiError> {
     per_ip(&state, ip)?;
     let q = q.q.trim();
     let bad = |e: ostrakon_domain::ParseError| ApiError::BadRequest(e.to_string());
     if q.len() == 64 && q.bytes().all(|b| b.is_ascii_hexdigit()) {
         let sha: Sha256 = q.parse().map_err(|_| ApiError::BadRequest("That is not a SHA-256 hash.".into()))?;
-        let entry = state.store.find_image(sha).await?;
-        return Ok(Json(Found {
-            kind: EntryKind::Image,
-            shown: sha.to_string(),
-            entry: entry.as_ref().map(EntryOut::from),
-            near: Vec::new(),
-        }));
+        let shown = sha.to_string();
+        let lookup = answer::image(&state.index, Some(&shown), None, None).map_err(ApiError::BadRequest)?;
+        return Ok(Json(Found::new(EntryKind::Image, shown, lookup)));
     }
     if q.contains('/') {
         let url = if q.contains("://") { Url::parse(q) } else { Url::parse(&format!("https://{q}")) }.map_err(bad)?;
-        let entry = state.store.find_url(&url).await?;
-        // a link is also covered by a listing of its host
-        let entry = match entry {
-            Some(e) => Some(e),
-            None => state.store.find_domain(url.host()).await?,
-        };
-        return Ok(Json(Found {
-            kind: EntryKind::Url,
-            shown: url.to_string(),
-            entry: entry.as_ref().map(EntryOut::from),
-            near: Vec::new(),
-        }));
+        let lookup = answer::url_following(&state, &url).await;
+        return Ok(Json(Found::new(EntryKind::Url, url.to_string(), lookup)));
     }
     let domain = Domain::parse(q).map_err(bad)?;
-    let entry = state.store.find_domain(&domain).await?;
-    Ok(Json(Found {
-        kind: EntryKind::Domain,
-        shown: domain.to_string(),
-        entry: entry.as_ref().map(EntryOut::from),
-        near: Vec::new(),
-    }))
+    let lookup = answer::domain(&state.index, &domain);
+    Ok(Json(Found::new(EntryKind::Domain, domain.to_string(), lookup)))
 }
 
 /// A dropped image, hashed in the browser: only the hashes are sent, never the file.
@@ -90,13 +78,13 @@ pub async fn image(
 ) -> Result<Json<Found>, ApiError> {
     per_ip(&state, ip)?;
     let shown = q.sha256.clone().unwrap_or_default();
-    let lookup =
-        image_lookup(&state.store, q.sha256.as_deref(), q.dhash.as_deref()).await?.map_err(ApiError::BadRequest)?;
-    Ok(Json(Found { kind: EntryKind::Image, shown, entry: lookup.entry, near: lookup.near }))
+    let lookup = answer::image(&state.index, q.sha256.as_deref(), q.dhash.as_deref(), q.max_distance)
+        .map_err(ApiError::BadRequest)?;
+    Ok(Json(Found::new(EntryKind::Image, shown, lookup)))
 }
 
 #[utoipa::path(get, path = "/site/stats", tag = "search", responses((status = 200, body = Stats)))]
-pub async fn stats(State(state): State<PublicState>) -> Result<Json<Stats>, ApiError> {
-    let Counts { domains, urls, images } = state.store.counts().await?;
-    Ok(Json(Stats { domains, urls, images }))
+pub async fn stats(State(state): State<PublicState>) -> Json<Stats> {
+    let [domains, urls, images] = state.index.current().counts();
+    Json(Stats { domains, urls, images })
 }
