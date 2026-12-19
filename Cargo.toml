@@ -1,0 +1,41 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "AGPL-3.0-only"
+repository = "https://github.com/mrkiko1/OstrakonDB"
+publish = false
+
+[workspace.dependencies]
+ostrakon-domain = { path = "crates/domain" }
+ostrakon-hashing = { path = "crates/hashing" }
+idna = "1.1"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
+proptest = "1.12"
+psl = "2.1"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.11"
+sqlx = { version = "0.9.1", default-features = false }
+thiserror = "2.0"
+time = "0.3.55"
+tokio = { version = "1.54", features = ["macros", "rt-multi-thread"] }
+url = "2.5"
+uuid = "1.29"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

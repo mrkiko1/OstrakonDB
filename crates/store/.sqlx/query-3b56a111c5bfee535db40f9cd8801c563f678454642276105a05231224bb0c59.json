@@ -1,0 +1,191 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select id, kind as \"kind: EntryKind\", value, sha256, dhash, category as \"category: Category\",\n                status as \"status: Status\", first_seen, last_seen\n            from entries\n            where dhash is not null\n                and (dhash_band(dhash, 0) = dhash_band($1, 0) or dhash_band(dhash, 1) = dhash_band($1, 1)\n                    or dhash_band(dhash, 2) = dhash_band($1, 2) or dhash_band(dhash, 3) = dhash_band($1, 3))\n                and bit_count((dhash # $1)::bit(64)) <= $2\n                and status = any($3)\n            order by bit_count((dhash # $1)::bit(64)), id\n            limit $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind: EntryKind",
+        "type_info": {
+          "Custom": {
+            "name": "entry_kind",
+            "kind": {
+              "Enum": [
+                "domain",
+                "url",
+                "image"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "value",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "value"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "sha256",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "dhash",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "dhash"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "category: Category",
+        "type_info": {
+          "Custom": {
+            "name": "category",
+            "kind": {
+              "Enum": [
+                "casino",
+                "crypto",
+                "gift-phishing",
+                "qr-login",
+                "fake-staff",
+                "investment",
+                "job-offer",
+                "adult-bait",
+                "malware",
+                "spam"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "status: Status",
+        "type_info": {
+          "Custom": {
+            "name": "entry_status",
+            "kind": {
+              "Enum": [
+                "candidate",
+                "confirmed",
+                "verified",
+                "rejected",
+                "revoked",
+                "expired"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "first_seen",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "first_seen"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "last_seen",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "entries",
+            "name": "last_seen"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        {
+          "Custom": {
+            "name": "entry_status[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "entry_status",
+                  "kind": {
+                    "Enum": [
+                      "candidate",
+                      "confirmed",
+                      "verified",
+                      "rejected",
+                      "revoked",
+                      "expired"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "3b56a111c5bfee535db40f9cd8801c563f678454642276105a05231224bb0c59"
+}

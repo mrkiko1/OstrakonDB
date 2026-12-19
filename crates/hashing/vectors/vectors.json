@@ -1,0 +1,97 @@
+[
+  {
+    "file": "alpha-lossless.webp",
+    "sha256": "cae9cff408c0a8e3b491c035834c4db10b8c6a03b57f728874671de0268b8034",
+    "dhash": "0101030101070103"
+  },
+  {
+    "file": "alpha-lossy.webp",
+    "sha256": "0090b3eb873d40428700e2f34e81ada7687775e1d0cd1d322c7c96db549e7410",
+    "dhash": "0101030101070103"
+  },
+  {
+    "file": "alpha.png",
+    "sha256": "9c099bc21a1714f37129bda8fea654f40c4cf179442ebfbc1eb6f2f244d67437",
+    "dhash": "0101030101070103"
+  },
+  {
+    "file": "anim.gif",
+    "sha256": "3cd6d8bd2a55adde5f1112211cd9be84fd310eb9f41ef0ff6a1274357b83920a",
+    "dhash": "0101010004050301"
+  },
+  {
+    "file": "flat.png",
+    "sha256": "a8aeccd8c1e12ba1a99eeb2a336a75cdc2ca4c327354464567c3840a23eb48a1",
+    "dhash": "0101010101010101"
+  },
+  {
+    "file": "gray.jpg",
+    "sha256": "18bb886fd24b71884c8cb4e1ce29f38342d80f131efd414c83b428607c57f2ea",
+    "dhash": "3d0507efcecece0d"
+  },
+  {
+    "file": "gray16.png",
+    "sha256": "0e505c471187ce6a54118d510e13549999345868591a6b276268d782bdaeb94e",
+    "dhash": "c0e8e44010102829"
+  },
+  {
+    "file": "large.jpg",
+    "sha256": "5cff4774f6aeee64fce00f799b1eb36bf977e3b0e877be076fee02c3ba707bad",
+    "dhash": "0c0e0e99e32b2c24"
+  },
+  {
+    "file": "noise-q90.jpg",
+    "sha256": "8c9df8653c38be262621ff7f347970dae8a6969de5bc39aac5163373404a5a90",
+    "dhash": "984d36ad99ac1254"
+  },
+  {
+    "file": "noise.png",
+    "sha256": "05389b4e9042f35495493cbf1f830f66238bf965e04d992acf516d2d37d533e8",
+    "dhash": "984d36ad99ac1254"
+  },
+  {
+    "file": "odd-size.png",
+    "sha256": "60ae3fec06ab496696862471272a99b52d6c04a0541ec06e38ff449590fc598a",
+    "dhash": "2d2c18107bd37171"
+  },
+  {
+    "file": "palette.png",
+    "sha256": "d5c3c598f2e8924f2dd9207a4308c1f6686fdedd57242e768a3a22d3c3c93be6",
+    "dhash": "0c04060605040404"
+  },
+  {
+    "file": "photo-lossy.webp",
+    "sha256": "c35330fa602ad0b16480804544445145b63a9abab3d876894f48b6dbf955b663",
+    "dhash": "3d0507efcecfce4d"
+  },
+  {
+    "file": "photo-q75.jpg",
+    "sha256": "9f5744144cfd40a0513fa2473836b0d1c0293a2be9b27adf7aab5105c219686f",
+    "dhash": "3d0507efcecfce0d"
+  },
+  {
+    "file": "photo.png",
+    "sha256": "31421a7462b67b7140057f7f6b8a6aa44d6e063a779bc33b0026c68a1c4044e8",
+    "dhash": "3d0527efcecfce4d"
+  },
+  {
+    "file": "progressive-444.jpg",
+    "sha256": "d750247f5762ee75c44ecf92db87b668da16d67451cefa425573e779d1569ac4",
+    "dhash": "2d2c18107bd37171"
+  },
+  {
+    "file": "scene-q40.jpg",
+    "sha256": "6850f8e4f90912e0fd23fcad852ce49696b6f6531a039442e36f65d5b761e321",
+    "dhash": "cd89591135b1b1f1"
+  },
+  {
+    "file": "tall.png",
+    "sha256": "b3f039df0f896cc17abfea2871659cdfa66e42aa33b9349c7ba1c83545540c4e",
+    "dhash": "3631600900074310"
+  },
+  {
+    "file": "tiny.png",
+    "sha256": "4778d52d82b05fea7da7c23fb9d3f7ac50185d7b15c8cb978fc910b23debd3a1",
+    "dhash": "1111212131151556"
+  }
+]

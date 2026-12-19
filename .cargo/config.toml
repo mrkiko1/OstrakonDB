@@ -1,0 +1,4 @@
+[env]
+# Queries are checked against the cache in crates/store/.sqlx, so builds need no database.
+# `moon run store:prepare` refreshes it (sqlx prepare overrides this).
+SQLX_OFFLINE = "true"

@@ -2,5 +2,6 @@ projects:
   globs:
     - "apps/*"
     - "packages/*"
+    - "crates/*"
   sources:
     root: "."

@@ -1,0 +1,68 @@
+# The one gate, `moon run :check`, on every push to main and every pull request.
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      # scripts/db.sh hands this to the tasks instead of starting its own cluster
+      OSTRAKON_DATABASE_URL: postgres://ostrakon@127.0.0.1:54330
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      - uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
+        with:
+          moon-version: 2.6.10
+      # the version and components in rust-toolchain.toml
+      - run: rustup toolchain install
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-
+      - id: tools
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/bin/sqlx
+            ~/.cargo/bin/cargo-sqlx
+            ~/.cargo/bin/cargo-audit
+          key: tools-${{ runner.os }}-${{ hashFiles('scripts/tools.sh', 'rust-toolchain.toml') }}
+      - if: steps.tools.outputs.cache-hit != 'true'
+        run: scripts/tools.sh
+      # Google's Docker Hub mirror: no anonymous pull limit shared with other runners
+      - name: postgres 18
+        run: |
+          docker run -d --name pg -p 127.0.0.1:54330:5432 \
+            -e POSTGRES_USER=ostrakon -e POSTGRES_HOST_AUTH_METHOD=trust \
+            mirror.gcr.io/library/postgres:18-alpine -c fsync=off -c synchronous_commit=off
+          timeout 60 sh -c 'until docker exec pg pg_isready -U ostrakon -q; do sleep 1; done'
+      - run: bun install --frozen-lockfile
+      - run: moon run :check

@@ -1,0 +1,16 @@
+language: "rust"
+tasks:
+  # against a fresh database per test on the local cluster from scripts/db.sh
+  test:
+    script: 'DATABASE_URL="$(../../scripts/db.sh start)/postgres" cargo test --locked -p ostrakon-store'
+    inputs: ["@group(rust)", "/scripts/db.sh"]
+  # fails when .sqlx no longer matches the queries and migrations
+  queries:
+    script: 'DATABASE_URL="$(../../scripts/db.sh start)/ostrakon" && export DATABASE_URL && sqlx database setup --source migrations && cargo sqlx prepare --check'
+    inputs: ["@group(rust)", "/scripts/db.sh"]
+  # refreshes .sqlx after a query or migration changes
+  prepare:
+    script: 'DATABASE_URL="$(../../scripts/db.sh start)/ostrakon" && export DATABASE_URL && sqlx database setup --source migrations && cargo sqlx prepare'
+    options:
+      cache: false
+      runInCI: false

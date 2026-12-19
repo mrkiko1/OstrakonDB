@@ -1,0 +1,14 @@
+# Tasks every crate in crates/ gets. A crate's own moon.yml can override one.
+$schema: "../cache/schemas/tasks.json"
+inheritedBy:
+  language: "rust"
+fileGroups:
+  # a crate's build reads its path dependencies, so any crate change reruns every crate's tasks
+  rust: ["/crates/**/*", "/Cargo.toml", "/Cargo.lock", "/rust-toolchain.toml", "/rustfmt.toml", "/.cargo/config.toml"]
+tasks:
+  lint:
+    command: "cargo clippy --locked -p ostrakon-$project --all-targets --all-features -- -D warnings"
+    inputs: ["@group(rust)"]
+  test:
+    command: "cargo test --locked -p ostrakon-$project"
+    inputs: ["@group(rust)"]

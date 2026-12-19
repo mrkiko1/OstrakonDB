@@ -4,10 +4,28 @@ tasks:
     command: "bun run biome check"
     options:
       cache: false
+  rust-format:
+    command: "cargo fmt --all --check"
+    options:
+      cache: false
+  # known vulnerabilities in any dependency fail the gate; needs the network for the advisory lists
+  audit:
+    script: "cargo audit --deny warnings && bun audit"
+    options:
+      cache: false
   check:
     command: "noop"
     deps:
       - "~:lint"
+      - "~:rust-format"
+      - "~:audit"
+      - "hashing:lint"
+      - "hashing:test"
+      - "domain:lint"
+      - "domain:test"
+      - "store:lint"
+      - "store:test"
+      - "store:queries"
       - "ui:typecheck"
       - "ui:test"
       - "site:typecheck"
