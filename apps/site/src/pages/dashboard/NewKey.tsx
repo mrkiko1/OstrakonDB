@@ -61,11 +61,14 @@ export function NewKey({ onMade }: { onMade: () => void }) {
                     </Button>
                   </>
                 ) : (
-                  <TextField value={name} onChange={setName} maxLength={40} isRequired autoFocus isInvalid={error !== ""}>
-                    <Label>Name</Label>
-                    <Input placeholder="My app" />
-                    <div className="min-h-5 text-sm">{error && <FieldError>{error}</FieldError>}</div>
-                  </TextField>
+                  <>
+                    <p className="mb-3 text-muted">Name it after the app or bot that will use it, so you know which one to revoke.</p>
+                    <TextField value={name} onChange={setName} maxLength={40} isRequired autoFocus isInvalid={error !== ""}>
+                      <Label>Name</Label>
+                      <Input placeholder="My app" />
+                      <div className="min-h-5 text-sm">{error && <FieldError>{error}</FieldError>}</div>
+                    </TextField>
+                  </>
                 )}
               </Modal.Body>
               <Modal.Footer>

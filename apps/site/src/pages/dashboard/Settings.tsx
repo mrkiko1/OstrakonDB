@@ -92,6 +92,7 @@ function ChangePassword({ onDone }: { onDone: () => void }) {
         Change
       </Button>
       <Dialog open={open} onOpenChange={setOpen} title="Change your password" submit="Change password" busy={busy} onSubmit={change}>
+        <p className="text-muted">Changing it signs you out on your other devices.</p>
         <Password label="Current password" value={current} onChange={setCurrent} error={error.current} autoComplete="current-password" autoFocus />
         <Password label="New password" value={next} onChange={setNext} error={error.password} hint="At least 12 characters." autoComplete="new-password" />
         <Password label="Type it again" value={again} onChange={setAgain} error={error.again} autoComplete="new-password" />
